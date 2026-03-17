@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPC – Engenharia de Produção · UFAM</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#D6EEFF;--bg2:#E8F5FF;--bg3:#F2FAFF;--white:#FFFFFF;
+  --navy:#052A5A;--navy2:#083972;--blue:#1565C0;--blue2:#1E88E5;
+  --sky:#42A5F5;--sky-light:#BBDEFB;--sky-pale:#E3F2FD;
+  --orange:#E65100;--orange2:#F57C00;--orange-bg:#FFF3E0;--orange-light:#FFE0B2;
+  --text:#052A5A;--text2:#1A4A7A;--text3:#3A7EC9;--muted:#5B8DB8;
+  --border:rgba(21,101,192,.14);--border-strong:rgba(21,101,192,.28);
+  --border-orange:rgba(230,81,0,.2);
+  --shadow:0 2px 12px rgba(5,42,90,.09);--shadow2:0 6px 28px rgba(5,42,90,.14);--shadow3:0 12px 48px rgba(5,42,90,.18);
+  --sidebar-w:272px;
+  --radius:10px;--radius-sm:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Lato',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:15px;line-height:1.65;}
+
+/* ──────────── SIDEBAR ──────────── */
+#sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:4px 0 24px rgba(5,42,90,.22);
+  transition:transform .32s cubic-bezier(.4,0,.2,1);
+  z-index:200;position:relative;
+}
+.sidebar-logo{
+  padding:24px 22px 18px;
+  background:rgba(0,0,0,.22);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.logo-img{width:68px;height:auto;border-radius:4px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.3));}
+.logo-text{text-align:center;}
+.logo-text .univ{font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;color:#fff;letter-spacing:.5px;line-height:1.2;}
+.logo-text .ft{font-size:10px;color:rgba(255,255,255,.5);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;}
+.logo-text .res{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:rgba(255,255,255,.35);margin-top:6px;letter-spacing:.5px;}
+
+.sidebar-nav{flex:1;overflow-y:auto;padding:10px 0;}
+.sidebar-nav::-webkit-scrollbar{width:3px;}
+.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:2px;}
+.nav-group-label{
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;
+  text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,.28);
+  padding:18px 20px 5px;
+}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:10px 20px;background:none;border:none;border-left:3px solid transparent;
+  cursor:pointer;color:rgba(255,255,255,.58);
+  font-family:'Lato',sans-serif;font-size:13px;font-weight:400;
+  text-align:left;transition:all .2s;line-height:1.3;
+}
+.nav-btn .ni{font-size:15px;width:18px;text-align:center;flex-shrink:0;}
+.nav-btn:hover{color:rgba(255,255,255,.88);background:rgba(255,255,255,.07);}
+.nav-btn.active{color:#fff;font-weight:700;border-left-color:#42A5F5;background:rgba(66,165,245,.12);}
+
+.sidebar-dl{
+  padding:14px 18px;border-top:1px solid rgba(255,255,255,.07);
+}
+.btn-dl{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:11px 14px;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:12px;
+  letter-spacing:.5px;text-decoration:none;border-radius:var(--radius-sm);
+  box-shadow:0 3px 12px rgba(230,81,0,.35);transition:all .2s;
+  text-align:center;line-height:1.3;
+}
+.btn-dl:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(230,81,0,.45);}
+.btn-dl svg{flex-shrink:0;}
+
+/* ──────────── TOPBAR (mobile) ──────────── */
+#topbar{
+  display:none;position:fixed;top:0;left:0;right:0;height:56px;z-index:300;
+  background:var(--navy);
+  box-shadow:0 2px 12px rgba(5,42,90,.25);
+  align-items:center;padding:0 16px;gap:12px;
+}
+#topbar img{height:36px;width:auto;}
+#topbar .tb-title{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#fff;flex:1;}
+#hamburger{background:none;border:none;cursor:pointer;padding:6px;color:#fff;}
+#hamburger span{display:block;width:22px;height:2px;background:#fff;margin:4px 0;border-radius:1px;transition:.2s;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:190;}
+
+/* ──────────── MAIN ──────────── */
+#main{flex:1;overflow-y:auto;background:var(--bg);position:relative;}
+#main::-webkit-scrollbar{width:6px;}
+#main::-webkit-scrollbar-track{background:var(--bg2);}
+#main::-webkit-scrollbar-thumb{background:var(--sky);border-radius:3px;}
+
+.section{display:none;min-height:100vh;}
+.section.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ──────────── HERO ──────────── */
+#sec-inicio{background:var(--bg);position:relative;overflow:hidden;}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 60% at 75% 20%,rgba(66,165,245,.18) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 40% at 10% 80%,rgba(21,101,192,.1) 0%,transparent 60%);
+}
+.hero-pattern{
+  position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(21,101,192,.08) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+.hero-wrap{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;
+  padding:56px 64px 52px;
+}
+.hero-left{}
+.hero-breadcrumb{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--orange);
+  background:var(--orange-bg);border:1px solid var(--border-orange);
+  padding:5px 12px;border-radius:20px;margin-bottom:20px;
+}
+.hero-title{
+  font-family:'Outfit',sans-serif;font-size:clamp(32px,5vw,58px);
+  font-weight:900;color:var(--navy);line-height:1.05;margin-bottom:6px;
+  letter-spacing:-1px;
+}
+.hero-title span{color:var(--blue);}
+.hero-sub{
+  font-family:'Outfit',sans-serif;font-size:clamp(14px,2vw,18px);
+  font-weight:600;color:var(--text3);letter-spacing:.3px;margin-bottom:18px;
+}
+.hero-desc{
+  font-size:15px;font-weight:300;color:var(--text2);max-width:560px;
+  line-height:1.8;margin-bottom:28px;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.btn-hero-dl{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 22px;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;
+  text-decoration:none;border-radius:var(--radius-sm);
+  box-shadow:0 4px 16px rgba(230,81,0,.35);transition:all .2s;
+}
+.btn-hero-dl:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(230,81,0,.45);}
+.btn-nav{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:12px 18px;background:var(--white);
+  color:var(--blue);font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;
+  border-radius:var(--radius-sm);box-shadow:var(--shadow);
+  cursor:pointer;border:1px solid var(--border);transition:all .2s;
+}
+.btn-nav:hover{background:var(--sky-pale);border-color:var(--sky);}
+.hero-right{
+  display:flex;flex-direction:column;align-items:center;gap:0;
+}
+.hero-logo{width:110px;height:auto;filter:drop-shadow(0 4px 16px rgba(5,42,90,.18));}
+
+.stats-row{
+  display:flex;gap:1px;background:var(--border);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;margin-top:28px;
+  box-shadow:var(--shadow);
+}
+.stat-box{
+  background:var(--white);padding:16px 22px;text-align:center;flex:1;
+  transition:background .2s;
+}
+.stat-box:hover{background:var(--sky-pale);}
+.stat-num{font-family:'Outfit',sans-serif;font-size:clamp(24px,3vw,34px);font-weight:900;color:var(--blue);line-height:1;display:block;}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:3px;display:block;font-weight:700;}
+
+/* ──────────── SECTION SHELL ──────────── */
+.sec-header{
+  padding:48px 64px 28px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:32px;
+  background:linear-gradient(180deg,var(--bg3),var(--bg2));
+}
+.sec-kicker{
+  display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;
+  text-transform:uppercase;letter-spacing:2px;color:var(--orange);
+  background:var(--orange-bg);border:1px solid var(--border-orange);
+  padding:3px 10px;border-radius:12px;margin-bottom:12px;
+}
+.sec-title{
+  font-family:'Outfit',sans-serif;font-size:clamp(24px,4vw,40px);
+  font-weight:900;color:var(--navy);letter-spacing:-0.5px;
+}
+.sec-title span{color:var(--blue);}
+.sec-desc{font-size:14px;color:var(--text2);max-width:600px;margin-top:8px;line-height:1.75;}
+.cw{padding:0 64px 64px;}
+
+/* ──────────── CARDS ──────────── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;
+  box-shadow:var(--shadow);transition:all .22s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow2);border-color:var(--sky);}
+.card-icon{font-size:28px;margin-bottom:12px;}
+.card-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+.card-text{font-size:13.5px;color:var(--text2);line-height:1.75;}
+
+/* ──────────── DADOS GRID ──────────── */
+.dados-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:1px;background:var(--border);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+}
+.dado-item{
+  background:var(--white);padding:16px 20px;transition:background .15s;
+}
+.dado-item:hover{background:var(--sky-pale);}
+.dado-item.hl{border-left:3px solid var(--blue);}
+.dado-key{font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:1.5px;color:var(--orange);font-weight:500;margin-bottom:4px;}
+.dado-val{font-size:14px;font-weight:600;color:var(--navy);}
+
+.info-box{
+  background:var(--sky-pale);border:1px solid var(--border);border-left:4px solid var(--blue);
+  border-radius:var(--radius-sm);padding:16px 20px;margin-top:20px;
+}
+.info-box.orange{background:var(--orange-bg);border-left-color:var(--orange);}
+.info-box h4{font-family:'Outfit',sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--blue);font-weight:700;margin-bottom:6px;}
+.info-box.orange h4{color:var(--orange);}
+.info-box p{font-size:13px;color:var(--text2);line-height:1.7;}
+
+/* ──────────── ACCORDION ──────────── */
+.acc-item{border-bottom:1px solid var(--border);}
+.acc-btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:15px 0;background:none;border:none;cursor:pointer;
+  color:var(--text2);font-family:'Lato',sans-serif;font-size:14px;font-weight:700;
+  text-align:left;transition:color .18s;gap:12px;
+}
+.acc-btn:hover,.acc-btn.open{color:var(--blue);}
+.acc-tag{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  background:var(--sky-pale);color:var(--blue);
+  padding:2px 8px;border-radius:10px;border:1px solid var(--border);white-space:nowrap;
+}
+.acc-tag.orange{background:var(--orange-bg);color:var(--orange);border-color:var(--border-orange);}
+.acc-chevron{font-size:12px;color:var(--muted);transition:transform .22s;flex-shrink:0;}
+.acc-btn.open .acc-chevron{transform:rotate(180deg);color:var(--blue);}
+.acc-body{display:none;padding:0 0 16px;font-size:13.5px;color:var(--text2);line-height:1.75;}
+.acc-body.open{display:block;animation:fadeUp .2s ease;}
+.acc-body ul{padding-left:18px;}
+.acc-body li{margin-bottom:5px;}
+.acc-body li::marker{color:var(--blue);}
+.comp-code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--orange);margin-right:6px;font-weight:500;}
+
+/* ──────────── TABS / PERIOD ──────────── */
+.sem-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+.sem-tab{
+  padding:7px 13px;background:var(--white);border:1px solid var(--border);
+  border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;
+  color:var(--text2);transition:all .18s;font-family:'JetBrains Mono',monospace;
+  box-shadow:var(--shadow);
+}
+.sem-tab:hover{background:var(--sky-pale);border-color:var(--sky);color:var(--blue);}
+.sem-tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(21,101,192,.3);}
+
+/* ──────────── TABLE ──────────── */
+.disc-table{width:100%;border-collapse:collapse;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+.disc-table th{
+  background:var(--navy);font-family:'Outfit',sans-serif;font-size:10px;
+  text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.85);
+  padding:11px 14px;text-align:left;font-weight:700;
+}
+.disc-table td{
+  padding:11px 14px;border-bottom:1px solid var(--border);
+  font-size:13px;color:var(--text2);background:var(--white);transition:background .15s;
+}
+.disc-table tr:hover td{background:var(--sky-pale);}
+.disc-table .disc-nome{font-weight:600;color:var(--navy);}
+.ch-badge{
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  background:var(--sky-pale);color:var(--blue);padding:2px 8px;
+  border-radius:10px;border:1px solid var(--border);white-space:nowrap;
+}
+.ch-badge.orange{background:var(--orange-bg);color:var(--orange);border-color:var(--border-orange);}
+.ch-badge.total{background:var(--navy);color:#fff;border-color:var(--navy);}
+.nucleo-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.8px;padding:2px 8px;border-radius:10px;font-weight:700;white-space:nowrap;}
+.nb{background:#FFF8E1;color:#F57F17;border:1px solid #FFD740;}
+.np{background:var(--sky-pale);color:var(--blue);border:1px solid var(--sky);}
+.ne{background:#E8F5E9;color:#2E7D32;border:1px solid #81C784;}
+
+/* ──────────── RESUMO ──────────── */
+.resumo-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px;
+}
+.resumo-box{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;text-align:center;box-shadow:var(--shadow);transition:all .2s;
+}
+.resumo-box:hover{transform:translateY(-2px);box-shadow:var(--shadow2);}
+.resumo-num{font-family:'Outfit',sans-serif;font-size:38px;font-weight:900;color:var(--blue);line-height:1;}
+.resumo-sub{font-size:10px;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-top:3px;font-weight:700;}
+.resumo-desc{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* ──────────── TIMELINE ──────────── */
+.timeline{padding-left:28px;position:relative;}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--blue),var(--orange),transparent);}
+.tl-item{position:relative;margin-bottom:24px;}
+.tl-dot{position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--blue);border:2px solid var(--white);box-shadow:0 0 0 3px rgba(21,101,192,.2);}
+.tl-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:14.5px;color:var(--navy);margin-bottom:4px;}
+.tl-text{font-size:13px;color:var(--text2);line-height:1.7;}
+
+/* ──────────── PILLS ──────────── */
+.pill-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
+.pill{font-size:11px;font-weight:700;padding:4px 11px;background:var(--sky-pale);color:var(--blue);border:1px solid var(--border);border-radius:12px;font-family:'JetBrains Mono',monospace;}
+.pill.orange{background:var(--orange-bg);color:var(--orange);border-color:var(--border-orange);}
+
+/* ──────────── PROGRESS ──────────── */
+.progress-item{margin-bottom:16px;}
+.progress-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;}
+.progress-label span:first-child{color:var(--navy);font-weight:700;}
+.progress-label span:last-child{color:var(--blue);font-family:'JetBrains Mono',monospace;font-size:11px;}
+.progress-track{height:5px;background:var(--sky-light);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--sky));border-radius:3px;transition:width 1.2s ease;}
+
+/* ──────────── AREAS ──────────── */
+.areas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.area-card{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;transition:all .22s;box-shadow:var(--shadow);
+}
+.area-card:hover{transform:translateY(-2px);box-shadow:var(--shadow2);border-color:var(--sky);border-top:3px solid var(--blue);}
+.area-icon{font-size:26px;margin-bottom:10px;}
+.area-name{font-family:'Outfit',sans-serif;font-weight:700;font-size:13.5px;margin-bottom:5px;color:var(--navy);}
+.area-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* ──────────── LABS ──────────── */
+.labs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+.lab-card{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);transition:all .22s;
+  border-top:3px solid var(--sky);
+}
+.lab-card:hover{box-shadow:var(--shadow2);border-top-color:var(--orange);}
+.lab-name{font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;margin-bottom:7px;color:var(--navy);}
+.lab-desc{font-size:12.5px;color:var(--text2);line-height:1.65;}
+.lab-icon{font-size:26px;margin-bottom:12px;}
+
+/* ──────────── NDE ──────────── */
+.nde-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px;}
+.nde-card{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:16px 18px;box-shadow:var(--shadow);transition:all .2s;
+}
+.nde-card:hover{background:var(--sky-pale);}
+.nde-name{font-weight:700;font-size:13px;color:var(--navy);margin-bottom:3px;}
+.nde-role{font-size:10.5px;color:var(--orange);text-transform:uppercase;letter-spacing:.8px;font-family:'JetBrains Mono',monospace;}
+
+/* ──────────── RESOLUÇÃO ──────────── */
+.res-art{
+  background:var(--white);border:1px solid var(--border);border-left:4px solid var(--blue);
+  border-radius:var(--radius-sm);padding:16px 20px;margin-bottom:10px;
+  box-shadow:var(--shadow);transition:all .2s;
+}
+.res-art:hover{border-left-color:var(--orange);}
+.res-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:5px;font-weight:500;}
+.res-text{font-size:13.5px;color:var(--text2);line-height:1.7;}
+.res-text strong{color:var(--navy);}
+
+/* ──────────── EMENTA CARD ──────────── */
+.ementa-card{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:16px 20px;margin-bottom:10px;box-shadow:var(--shadow);transition:all .2s;
+}
+.ementa-card:hover{border-color:var(--sky);background:var(--bg3);}
+.ementa-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px;}
+.ementa-sigla{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--blue);font-weight:500;margin-bottom:2px;}
+.ementa-nome{font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;color:var(--navy);}
+.eixo-tag{font-size:11px;color:var(--muted);font-style:italic;margin-bottom:8px;}
+.ementa-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.ementa-badge{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;border-radius:10px;}
+.eb-cr{background:var(--sky-pale);color:var(--blue);border:1px solid var(--border);}
+.eb-ch{background:var(--orange-bg);color:var(--orange);border:1px solid var(--border-orange);}
+.eb-pr{background:#F3E5F5;color:#7B1FA2;border:1px solid #CE93D8;}
+.ementa-texto{font-size:12.5px;color:var(--text2);line-height:1.68;}
+
+/* ──────────── SYNOPTIC ──────────── */
+.synoptic-table{width:100%;border-collapse:collapse;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+.synoptic-table th{background:var(--navy);color:#fff;padding:12px 16px;text-align:left;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;}
+.synoptic-table td{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--white);font-size:14px;color:var(--text2);}
+.synoptic-table td:first-child{font-weight:600;color:var(--navy);}
+.synoptic-table td:last-child{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--blue);}
+.synoptic-table tr:last-child td{background:var(--sky-pale);font-weight:700;color:var(--navy)!important;}
+
+/* ──────────── RESPONSIVE ──────────── */
+@media(max-width:1024px){
+  #sidebar{position:fixed;top:0;left:0;height:100%;transform:translateX(-100%);z-index:200;}
+  #sidebar.open{transform:translateX(0);}
+  .overlay.open{display:block;}
+  #topbar{display:flex;}
+  #main{padding-top:56px;}
+  .hero-wrap{grid-template-columns:1fr;padding:32px 24px 28px;}
+  .hero-right{display:none;}
+  .stats-row{flex-wrap:wrap;}
+  .sec-header{padding:28px 24px 20px;}
+  .cw{padding:0 24px 48px;}
+  .two-col{grid-template-columns:1fr;}
+  .resumo-grid{grid-template-columns:repeat(2,1fr);}
+  .disc-table{font-size:12px;}
+  .disc-table th,.disc-table td{padding:9px 10px;}
+}
+@media(max-width:640px){
+  .hero-wrap{padding:24px 16px 20px;}
+  .sec-header{padding:20px 16px 16px;}
+  .cw{padding:0 16px 36px;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .stat-box{padding:12px 14px;}
+  .resumo-grid{grid-template-columns:1fr 1fr;}
+  .hero-actions{flex-direction:column;align-items:flex-start;}
+  .btn-hero-dl,.btn-nav{width:100%;justify-content:center;}
+  .dados-grid{grid-template-columns:1fr;}
+  .sem-tab{font-size:11px;padding:6px 10px;}
+  .disc-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .nde-grid{grid-template-columns:1fr 1fr;}
+  .areas-grid{grid-template-columns:1fr 1fr;}
+  .labs-grid{grid-template-columns:1fr;}
+  h3.section-subtitle{font-size:16px!important;}
+}
+@media(max-width:400px){
+  .nde-grid{grid-template-columns:1fr;}
+  .areas-grid{grid-template-columns:1fr;}
+  .resumo-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR mobile -->
+<div id="topbar">
+  <button id="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <img src="data:image/jpeg;base64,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" alt="Logo EP">
+  <div class="tb-title">Eng. de Produção · UFAM</div>
+  <a class="btn-dl" href="https://drive.google.com/file/d/1iuAmgeB3va4ylnRtuidZhK4Mk8aUrD5s/view?usp=sharing" target="_blank" style="padding:7px 12px;font-size:11px;border-radius:6px;flex-shrink:0;">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    PPC
+  </a>
+</div>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <img class="logo-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCACQAHUDASIAAhEBAxEB/8QAHQAAAQUBAQEBAAAAAAAAAAAAAAQFBgcIAwIBCf/EAEcQAAEDAwMCAwYDBAUICwAAAAECAwQFBhEAByESMRNBUQgUImFxgRUyoSNCYpEWF7GzwSQ3OIKEtNHwJSYzNVJydbLS4fH/xAAaAQACAwEBAAAAAAAAAAAAAAAAAQMEBQIG/8QALxEAAgIBBAADBgUFAAAAAAAAAAECAxEEEiExBRNRIjJBkaHwBhRhgbEjQnHB0f/aAAwDAQACEQMRAD8A2Xo0aNABo0aS1aoRKVT3p854NMNDKlH9APUn000m3hCbSWWKtI65Mcp9HmTmmfGXHYW4lvOOopBOP01ALc3ViTKsuNVI6YkZasMug56fTr/Tkf8A4gvTdIKLsGgsoW2QUKkOpz1D+FP/AB/lq5DQXuai4lSWtp2OSkMkvdK535KfBVFipDgPShrPUPQ9Wf0xq74MluXDZlNnKHm0uJ+hGRrK7TTzzgS22pa1HgAd9L0KrVOR4iFTIqeB1JJT9Odaup8OrsSUMRwZmn11kG3Pkv287tp1rtsKlocecfJ6W28ZwO55/wCf10vt+vUquxfHpspDuB8SOy0fUf8AI1myqVGfUnkO1CU9IcQgISp1RUQB5ZP1OrK2EhQy/NqCpSTLSnwksBWCEHBKiPPJAH2Py1U1Hh8KaNzfKLVGunbdtS4ZbmjRo1kGqGjRo0AGjRo0AGjRo0AGmO9reZuWhrp7jymVBXiNLHYKAIGR5jk6eX3W2GXHnVBLbaSpaj5ADJOoFXdzKD+EzEU+S974WlJZy0R8R4B+3f7anortlJOtdEF9lcYtTfZS9UhrgVGRCW424thwoUpBykkHHB1PtuNuzV2G6rWSpuEoZaZScKd+ZPkn9T8u5jO39H/pBdkaI9ks9Xivc/ujkj79vvqYe0juO9Y9vx6NQ1paq09BCFpx/kzI4KgPU9h9CfLW3rtTOGKodvtmHTCqEJX2+6iT1689utv0mFMqECA8ACY7DfiO89ipKASPqrTXA3y2yqEgRTWyz18ZkRXEIPyJIwPvxrFch56Q+t+Q6t11xRUta1FSlE9ySe51z1nflU+W+ShL8QW7vYikjdtw2Rbd0U8T6SqMy66nrakxSC059Qngj5j9dU+tNYtG4hnrjTIy8j0UP8QR+h1XWxu5lRsW42GZElx2gyXAmXHUSQ2Dx4iB5KHc47gY9CNMb00VmpW63XIwSp6LjK089bSj8u+CQfoTqxpr5VTVVjzFmhXbXrandWsSj2iKVjdSuSZbC4KG4bLfSVoAC/EPnkny+Qx9dW/bdXjVyjMVKKfgdT8ST3QrzSdZ9sWgt3HX26a7K93SpJUVYyVY5IHzxnWg6BSIFCpqIFPb8NpJycnJUfUn11x4lXRWlCCwy94fO6xuUnwOGjSeROhR0lT8uO0AcErcAGfvpC7c1vNu+EqswS55IS+lSj9ADk6y1CT6RpOcV2x20aNGuToNGjRoAQ19t52hz2o7ZceXGcS2jP5lFJwNZtqlFq9PKnJ1Nlx0dX53GVJTz8yNag0w3/R3a7a0unRwPHX0qbyQOQoHv9Mj76v6HV+RLa+mUdbpfOjldorXYJLZuCasq/aCMQB8upOT/ZqmfaskyH94pzTySER47DbJOeUdAVx/rKVq/bcptE27WZ9ZrIXUHGigxmeQASD27nt3OBqK3rK2ru6sqqtctuqyZfhhrxUPeHlIzjhLgHnq1ZutvdkItoytVQ7NIqdyTzkyro1otdm7KzQnESv0zuD0vhX3OSrt8tInNn9tpicU2/J0ZRBCfe4wVg+pICRjTe5dxfyMN+FW/wBrT/f/AKUFrb9quuS/Z7hOyVeIv8CHJ/ha4/sGqSc2GpSilUTcujOIz8XitBsj7eIf8NXw/cNkUO141CM5uZEjx0RkNMfGVJQAACRx5euq9uZyiopvD9DW8J0tmnc3bhJr1K42ljTVXtBkx47qmmlK8RYQSlIKSOT5d9WVuZDthcYyKvUFwpXT+zLThK1f6nYj58fUag1a3LkiP7jbkFmlRRwkpSOvHyHYfr9dRal0uuXPUSI7UiY8sguOrJIHzUo/46vzonbYrrHtSLcbo1wdUFubGp1WHVeG4tScnBIwSPpqebMUA1SvmqSUFUeDhQ6uynP3f5d/sPXSe7tvpdBpEGSH/en3nfCdQ2nhKj+UDzPY+nlq4LJojdv25Gp4A8UJ63lD95Z7/wAu30A0a3WQ8j+m++B6TST87210PWjRo1543Q0aNfF9XSegDqxxntoA4zpcaDGXJlvoZZQPiWs4GoHVLgua5cxrRguR4auDPeHR1D+HPYfTJ+mpWugRpctMurqNQdQcttuD9i1/5Uds/M5P007hICcAAAcYGp4ThXzjL+hBOE7OM4X1KXqNtWdbqvHvi8WG5KvjLPigLV68HKlfYDTezWtiX3UtN3KtKlcZUh1I+5U3gagXtPbayqFcD12Uphx2lVBwuSAkE+7PHvn0So8g+RyOOM0hrQhZZYt29/seW1evnprXX5S49eTXEW29uKwAKLfcNTisYSuS0tXfH5cpOvcvaWqBIXAqkKSk9iolGf5A/wBusigkdjpxpVerdKINMq8+ERjHgSFN+efI+upFbfHqfzIY+K0y9+v5M0lJ24u5kgN08PA+bb6MD+ahrwxt1d7roSulloHupbzeB/JWqXgbubjwggM3ZPUEHI8Ypdz9esHP309Ufcfd+9KxHoVMr8x2TIPQlMdptrA81FSEjAHr5a7/ADeoS5wTR1ukm8KMs+nBoG19qIzSkv12WJCh3YYJCfurv/ID66smnQYdPjJjQYzUdlPZLaQB9frppsK3hbFsRaUuW9NkpHXKlOqKlvun8yySSe/bPYADT9rIv1Flz9p5PT6eiFcU1HDOchhmQlKXmkuBCwtIUM4UDkH6g66aNGoCyGjRo0AGjRo0AGjRo0AcpUdiVGcjSWW3mXUlDja0hSVJIwQQe4Osr777HyKEp+4rRYW/Svzvw05U5G9SnzUj9R8xyNW6CMjB1JXbKt5RS1uhr1cNs+/gz829fNaf332LRO94uSyo6W5OC5KpyBgOnuVNDyV/D2Plzwaf2n2tr191lTKWlwabGc6Zkp1BHQQeUJB7r+Xl544zpRujKO48Vd4ZfVd5WMt9DLt5ZVcviuopVFj9WPiffXw2wj/xKP8AYO51s/a3buhWBR/dKY340t0AypjgHiPEf+1PokdvmedO1lWrRbPobVHocRLEdHKlHlbqvNSz5k//AEMDjT3qjde7OF0er8N8KhpFulzL+A0aNGq5rho0aNABo0aNACKvVFukUOfVnm1uNQozkhaEY6lBCSogZ4zxqlIHtJwp8VEuDtxesqM5noeZhBaFYODgg4PII1bO5H+by5P/AEqV/dK1S/s77s7dW7s3b9GrV0RIdQjIeDzK0LJQS84oZwkjsQfvruK46K9s2ppbsE3vLeqgW0xSGF0auVCtVSC3OTSYcXrksNLGf2gz8JHIxycg/XS6nbx2NN25l317+6xToa/BlMutYkNPZADRQP3jkYwcc9+DiE7dTYlU9rG76lCeTIiSbdhvR3U9lNrRHUkjPkQQdVLui2hurXs22hKEK3ApxUkDAOWZBOR8zzrpRT4IpXTjz/lGgLB3vtq67gFAcpVaodSeaU9DZqcYNe9oSCctnJycAnHyOM6i1N9penVOKJVN27vObHJKQ7HhpcQSO4yDjU1ui4tr6jfUGi1ObT37tpjhTAaWhfisurSDhJxjJHSe/pqqPZX3QsG1do41IuG5YsCciW8ssuIWSEqVweEkaWFjOAdklJRckWZcu9dv0CgUSZLo1ccqtaYL8WisxeqYEg8lac4TjB+uDjscJP697OTt3Pu+JAqKhT5bcafTSyluTHdcVgdSScd8858j5g6j9HqUCue13Cq9NkIlwZNneLGeSDhSS8RkZ5Hn+uq134Q2zXt5ehCUJL1DUrpGASQCT9dNRT4FO6aW7P6fQ0zf190+z26AubDlSPxups05gM9P7NbucKVkjgY8tQ+79/7St+45tHbpldqyKY4W6nMgRPEYhqHcKUSOQQc/Q99QneHcOyruqG21Ntu4I1Slx7tp7jrTaVgpQCUlXxJHGSB99N+zV/2HbljXrRLhrkOHUJlaqCvAdbWpTiVJCRnCTkEgjQocDlqG5YTLJvXfW36BLorFOotYuNNZgCdEVTGgvqbyR+UkKyMHIxx569wt9rVl2NXbkTAqrMig+H+IUqQyGpTfWsIScE4IyfXy5xxnO+31w1a2X9rKvRbcl3HMbolRSmDHKutYVMkgkYSo8DntpTWapKvKjbu3rW46KLWUwYkBVEKVB1lrx2D4i+oDJ+ADP14A6cvYiNamb5z94NCXrvdbltvU+CzSqzWqrMhtzVQKbHDrsdpaQQXOcDuOOfXgEEzDb286FfdttV635CnYy1FtaHE9LjLg7oWnyUMj+YIyDqgdsr1tWzt57xkXVWI9OEil0luOp5KlFWIjZUBgHA/L+mph7Ks6FUp2406lvIegSLofejLbGEqQrkEDjAIxrmUcImqucpLL7Lw0aNGoy2MG4/8Am9uMAZ/6Klf3StZi2b3L2aoG2tIpF0223KrEdLgkuqoqHiol1ak/GRk/CU61jWKnTaPTXajV58WBCax4r8l1LbaMkJGVKOBkkD6kaQW/ctq3AXRQq7R6oWRlwRJTbpQPU9JONdReEQWQ3TTTKb2pkw5/tQXRUKYwWafJtqC7FR4XhhLamo5SOn93AI48tQG/aBV6zL3OkUiA/OdpN3Qak5HaQS460ht1KugeZHXn6A60d/WXtwlR/wCvNsBXb/vNn/5akT1RpselKq702K1Twz46pSnEhrw8Z6yrt045z211uafRG6YyWMmcl3HSN1t4LTqVl2tLjt0Z52bW6nIhJZIwgBLalDJUr4cAE+YxwCRDNg9w9pbZ27YpV5W+iZVkyHVrcXR0PnpJ+EdZGe2tX0C8LRrstUSh3LRalIA6lNRJrbq8euEknSdu97EXVPwpF128Z/iln3YT2vE6wcFPTnOcjGNG74YF5PO7cslP2ZOplW9qOk1ahRvd6TKsoORGwz4QQ2XjgdI4T58agW/balV/ePCFEF2h/u9+BrWNcrVDoEQTK3VKfTI5PQHZT6Gkk+gKiP5aTVa57XpdOj1KqV6kw4Uo4YkPym0NvcZ+FROFcc8aFLnOByoTjtb/AFKd35tyg0l7bOTSKDTYDy7vp6XHIsRDaink4JSAcZAP20j2DtugVLbi9JtToFNmSkVuohD0iGhxwAISQApQJxknV3R7qtaXRHq5HuGkP0uOf2sxEttTLZzj4lg4HcdzpTMrVEgRociZVIEZic4hqKtx9KEvrWMpSgk/EVDsB30tzxg68mO7dkyt7OyFi8tpsoUMUKqZyO3+VSde/aBaP9ZW55Q2fjtOJkhPc+9Rf8Nahl3FbcGsM0eVW6VGqT3/AGURyU2l5efRBOT/AC1Xm624l6WfXHG4lk0iXRyEJYqM2vsQw8spBUkJc54OR9tdKTbIpVRjXhv7xgheytCpFY3nvcVmjwaghumUgte9xkuhJMVGcdQOOw7empJ7MkZmJXNzY0aOiOw3dchDTbaAhCEgkAJA4AHy1OrEuWszbVkVy96JBtVTbpxmotvtKY6UlLpdT8IBJI7+Xz1IaJVqTWoIn0WowqhFUogPxHkuoJHcdSSRnXMmyWuqKw0xdo0aNcFkqf2vP9Hm5/8AZP8Ae2dRe+bVt6z7+2uq9q0mLRZU2pe5yjDQG0vsrbHUlaRwrz5PP6alHtd/6PNz/wCyf72zqI3NeVu7g3/trSrNnmsP0uoe/T1tMrDcdlDfKlKUAB2OP5eYzJHop343v14/k4+zHZ23NX2bpM+4Lft2XUVvSQ49LYaU6oB9YTkq54AAHyxq0N7WY0fYu6Y8NttuM1RHkMobACEoDZCQMcYxjGs2bLRfZ4d29guX85D/AKQqce9463pSVY8VXRw2en8vT21ordkU0ezxXxRyk03+jyxDKSSCz4PwYzzjpx3505e8Kl5qfXRTty0KzqLtxtXXbdhUyBdDs6k/toXSiQ8VtjxeoJ5Xk4zkHv8APmFy7g2og0fcai3PQkzrnfr1S/D3m4o8RAKgGsPfugLBOPTPBzg39sZtZt/TLUte7YVuRhWXqVGkKlLcW4Q4tpJUtIUopSSSeQBjPGojtzTaZUtnd2k1CDFlJRXqwseK2FdKktJUkgnsQcEHy09yI5VS4fHIns+2RcW79v29uHGRWnKTYbDxjyleK2iQp0JUojspXSQCTnJGfIHUN/CoCa1Cs1xgSKDA3O90jQ5BLqEMLR8TfxZyn5H1PqdPW2Nz0yy7us+5rtlOwqTUbEagR5zjS1tqebf6i2SkHBCUj9PXTG9VojUynX7M8WDQanuT+IxZEhtSSuMhHLvTjPT/AMDpnDxhffA5b80Kk2dd1y0i2YTdMptWs4yJcNgdLKnW5SQlYQOAQE449T6nU43jANibPAgEf0io/wDdnUU3KkN7t3rctRsNL9VgU2z3Ii5KGVhDsgvBwMoyMqUU54+R0prV6ULcKn7UWtazz8yswqzAlT4oYWDEbjpw6VkjAwfTvj6aXodZWZY+PQ4bR7bWvuVt3cFYuWH7xXatVpYXVCep9gpXhHhk/lAx+Xsex4wArgW1Qa3v7WaJfDiK9GoFvwo0I1NYIJUgdbhTwCtRyScdz9MNu2e51C2ssuv2tcLclNz06qySzS/CWFTC4vLfhqCSOlWe/pzg5Ge1Ns+3NyPaAuZd7W6VOIolOke5uSVpVFdW0nrQVIKeojOPto5y8nS2uMUu/iQq24jFUVbNizXHZVtNX/U4iISniptTDKG1NoJ7qSCtZ789R1a9iUmn2l7T1bt23IyadR5ttN1B6Ezwz44fCAtKeyfhJ4HqdVFaqYNpml1tTDrFuW9uLUmJLraVOiK2pplDZVjKun4e/Pl3JGbb24rEG9/aPrd322tyZQYlut01U0tKQ2t8vBzpR1AE4SDn6fMEkhVYys95/wBF4aNGjUJonKZGjTI6o0uO1IYXjqbdQFJVg5GQeO4B0yUmfacQJ9wFPgJktJdBDSWA4kqKU84GTkHjvqQaiosSkFxKn5M2QlptxlhDpbKWG1pWkpT8GTjxDgqJPbnvkFhCr8Ls3w0urplDQlSygFcdpOVA4I5HfPGNLVTaE7HVB95gPMhPhqYCkqSEg9JBSOwGMc8DUfXttby0tpK5h6FpWOpSFAkBYVwpBHxhfxcZPSk8Ea9ydvKI/hJkTW2wwGPDbLaUkBRUFHCMqOSe5I5PHJ0BhIe6dW6A5C6olRgojMpUAA4lKUoQstkgZ/J1JIB7aTsVO2m7flVGOYggGOZslLTQypC09XUpAGSVJ9Rk6aHNuaW5ObnKqlUMlsEpX+w4X4nidfT4XTnqJPTjp/hzrtC29oMSJUorSpPh1GIYr3UUFQQoAKwrpzzgcEkDHAGgeBwXKtp2hhE5iFGhsthwxJjKW/CTnAJbV+Xntx569vyLWqFPj++KpTscBJabkhvCMo6gOlX5T0849NNknb2hOVR6ox1Pw33Py+Chkpa+ANnpC21cFIAKTkeYAPOuLG21vx23kR3ZjRcStKVgtlbYVnICigk91fm6uFEdjjQLCHqPU7cpdImSI64cKnwlkPKbSltsK6Er4xgHIUnt3zrpGet+O1Oq0UQWy2krmPMoT1jA6j145z54POmiPYVMj2/+Csz6ilgPeKlZ8JSknwvCUOWynBSTwRxnjGBjrGsekswJcEvzXI8roStBWlOG0uFzwwUpBKSVKySSogn4tAYRHaPa1s/1kr3Cqlzip1CbGQKTHlOIQiHHXggNoPOSSeeO5GMnU3E232Zy3xLpjct3La1+IgOL6BkpJzk9I7jy00tWJQ22VspMktnrCApSVFpKkOJ6UkpJwA6rGSew9MaRN7b0pEp1/wDFKmsPOKeW2tMdSS6UhIcyWurqASBnPIJByCQW22JQUeh/RItpEZ9pD9ISw8j3h9IW2ErSvjrUOxB45PfSylimNNKi0wRENsqwpqP0gIJ5wQnsfPUbe2/pDsRTCpk4LW6p1x4eF1LUoJ6sjw+nB6c9OMcnAHGHO0rZhW00+1CkynUPBAKXijCekYBASlPJ8yck6Q8IfNGjRoGf/9k=" alt="Logo Engenharia de Produção UFAM">
+    <div class="logo-text">
+      <div class="univ">Engenharia de Produção</div>
+      <div class="ft">Faculdade de Tecnologia · UFAM</div>
+      <div class="res">Res. 093/2018 · CEG/CONSEPE</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Visão Geral</div>
+    <button class="nav-btn active" data-target="inicio"><span class="ni">🏠</span>Início</button>
+    <button class="nav-btn" data-target="resolucao"><span class="ni">📜</span>Resolução 093/2018</button>
+    <button class="nav-btn" data-target="dados"><span class="ni">📋</span>Dados do Curso</button>
+    <div class="nav-group-label">Formação</div>
+    <button class="nav-btn" data-target="perfil"><span class="ni">🎓</span>Perfil do Egresso</button>
+    <button class="nav-btn" data-target="competencias"><span class="ni">🧠</span>Competências</button>
+    <button class="nav-btn" data-target="objetivos"><span class="ni">🎯</span>Objetivos do Curso</button>
+    <div class="nav-group-label">Currículo Oficial</div>
+    <button class="nav-btn" data-target="matriz"><span class="ni">📅</span>Periodização</button>
+    <button class="nav-btn" data-target="ementas"><span class="ni">📖</span>Ementário</button>
+    <button class="nav-btn" data-target="atuacao"><span class="ni">💼</span>Campos de Atuação</button>
+    <div class="nav-group-label">Estrutura</div>
+    <button class="nav-btn" data-target="avaliacao"><span class="ni">📊</span>Avaliação</button>
+    <button class="nav-btn" data-target="infra"><span class="ni">🏗️</span>Infraestrutura</button>
+    <button class="nav-btn" data-target="nde"><span class="ni">👥</span>Corpo Docente / NDE</button>
+  </nav>
+  <div class="sidebar-dl">
+    <a class="btn-dl" href="https://drive.google.com/file/d/1iuAmgeB3va4ylnRtuidZhK4Mk8aUrD5s/view?usp=sharing" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Baixe o PPC do Curso
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+<!-- ═══ INÍCIO ═══ -->
+<section id="sec-inicio" class="section active">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-wrap">
+    <div class="hero-left">
+      <div class="hero-breadcrumb">📄 Projeto Pedagógico do Curso · Res. 093/2018</div>
+      <h1 class="hero-title">ENGENHARIA<br><span>DE PRODUÇÃO</span></h1>
+      <div class="hero-sub">UFAM · Faculdade de Tecnologia · Manaus–AM</div>
+      <p class="hero-desc">Bacharelado presencial formando engenheiros com sólida base científica, tecnológica e humanista para atuar no Polo Industrial de Manaus, no Brasil e no mundo. Versão curricular 2019/1, regulamentada pela Res. 093/2018-CEG/CONSEPE.</p>
+      <div class="hero-actions">
+        <a class="btn-hero-dl" href="https://drive.google.com/file/d/1iuAmgeB3va4ylnRtuidZhK4Mk8aUrD5s/view?usp=sharing" target="_blank">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Baixe o PPC do Curso
+        </a>
+        <button class="btn-nav" onclick="navigateTo('matriz')">📅 Ver Periodização</button>
+        <button class="btn-nav" onclick="navigateTo('ementas')">📖 Ementário</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><span class="stat-num" data-count="3865">0</span><span class="stat-label">Horas Totais</span></div>
+        <div class="stat-box"><span class="stat-num" data-count="236">0</span><span class="stat-label">Créditos</span></div>
+        <div class="stat-box"><span class="stat-num" data-count="50">0</span><span class="stat-label">Vagas/Ano</span></div>
+        <div class="stat-box"><span class="stat-num" data-count="10">0</span><span class="stat-label">Períodos Mín.</span></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <img class="hero-logo" src="data:image/jpeg;base64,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" alt="Logo Engenharia de Produção UFAM">
+    </div>
+  </div>
+</section>
+
+<!-- ═══ RESOLUÇÃO ═══ -->
+<section id="sec-resolucao" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Documento Oficial</div>
+    <h2 class="sec-title">RESOLUÇÃO <span>093/2018</span></h2>
+    <p class="sec-desc">CEG/CONSEPE — Regulamenta o PPC do Bacharelado em Engenharia de Produção (FT06), Versão 2019/1, Vespertino e Noturno. Vigência a partir da turma de 2018.</p>
+  </div>
+  <div class="cw">
+    <div class="res-art"><div class="res-num">Art. 1º</div><div class="res-text">Regulamenta o Projeto Pedagógico do Curso de Bacharelado em Engenharia de Produção (FT06), (Vespertino e Noturno – Versão 2019/1) vinculado à Faculdade de Tecnologia – FT/UFAM.</div></div>
+    <div class="res-art"><div class="res-num">Art. 2º — Carga Horária</div><div class="res-text">Carga horária total: <strong>3.865 horas/aula</strong> equivalentes a <strong>236 créditos</strong>. Disciplinas obrigatórias: <strong>3.645h / 228 créditos</strong>. Optativas: <strong>120h / 8 créditos</strong>. Estágio Supervisionado: <strong>180h / 6 créditos</strong>. TCC: <strong>60h / 4 créditos</strong>. AACC: <strong>100 horas</strong>.</div></div>
+    <div class="res-art"><div class="res-num">Art. 3º — Regime</div><div class="res-text">Regime presencial, crédito semestral. Mínimo <strong>10 períodos</strong>, máximo <strong>15 períodos</strong>. Máximo de <strong>30 créditos</strong> por período.</div></div>
+    <div class="res-art"><div class="res-num">Art. 4º — Disciplinas por Núcleo</div><div class="res-text"><strong>Núcleo Básico:</strong> 82 créditos / 1.290h · <strong>Núcleo Profissionalizante:</strong> 39 créditos / 600h · <strong>Núcleo Específico:</strong> 107 créditos / 1.755h (inclui Estágio e TCC).</div></div>
+    <div class="res-art"><div class="res-num">Art. 5º</div><div class="res-text">Em cada período letivo: mínimo <strong>16 créditos</strong> e máximo <strong>30 créditos</strong>.</div></div>
+    <div class="res-art"><div class="res-num">Art. 11 — Vigência e Assinatura</div><div class="res-text">Esta Resolução entra em vigor na data de sua publicação. Aplica-se a alunos ingressos a partir de <strong>2018</strong>. Assinado por <strong>Luiz Simão Botelho Neves</strong>, Presidente em Exercício, no Plenário Moysés Abraham Cohen, Manaus, <strong>16 de outubro de 2018</strong>.</div></div>
+    <h3 style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:var(--navy);margin:28px 0 14px;">Quadro Sinóptico da Matriz Curricular</h3>
+    <table class="synoptic-table">
+      <thead><tr><th>Componente</th><th>Créditos</th><th>Carga Horária</th></tr></thead>
+      <tbody>
+        <tr><td>Disciplinas Obrigatórias</td><td>228</td><td>3.645 h</td></tr>
+        <tr><td>Disciplinas Optativas</td><td>8</td><td>120 h</td></tr>
+        <tr><td>Estágio Curricular Supervisionado</td><td>6</td><td>180 h</td></tr>
+        <tr><td>Trabalho de Conclusão de Curso (TCC)</td><td>4</td><td>60 h</td></tr>
+        <tr><td>Atividades Complementares (AACC)</td><td>—</td><td>100 h</td></tr>
+        <tr><td><strong>TOTAL</strong></td><td><strong>236</strong></td><td><strong>3.865 h</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="info-box" style="margin-top:20px;">
+      <h4>📥 Documento Completo</h4>
+      <p>Acesse o Projeto Pedagógico do Curso completo (PPC FT06 — Rev. 03, aprovado em 16/10/2018) incluindo todos os anexos, ementário detalhado e regulamentos de Estágio e TCC. <a href="https://drive.google.com/file/d/1iuAmgeB3va4ylnRtuidZhK4Mk8aUrD5s/view?usp=sharing" target="_blank" style="color:var(--blue);font-weight:700;">Clique aqui para baixar o PPC →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DADOS ═══ -->
+<section id="sec-dados" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Seção 1.3 do PPC</div>
+    <h2 class="sec-title">DADOS DO <span>CURSO</span></h2>
+    <p class="sec-desc">Informações institucionais e acadêmicas do Bacharelado em Engenharia de Produção da UFAM conforme PPC aprovado em 2018.</p>
+  </div>
+  <div class="cw">
+    <div class="dados-grid">
+      <div class="dado-item hl"><div class="dado-key">Nome do Curso</div><div class="dado-val">Engenharia de Produção</div></div>
+      <div class="dado-item"><div class="dado-key">Título Acadêmico</div><div class="dado-val">Bacharel em Engenharia de Produção</div></div>
+      <div class="dado-item"><div class="dado-key">Modalidade de Ensino</div><div class="dado-val">Presencial</div></div>
+      <div class="dado-item"><div class="dado-key">Regime de Matrícula</div><div class="dado-val">Semestral / Créditos</div></div>
+      <div class="dado-item hl"><div class="dado-key">Carga Horária Total</div><div class="dado-val">3.865 horas (236 créditos)</div></div>
+      <div class="dado-item"><div class="dado-key">Disciplinas Obrigatórias</div><div class="dado-val">3.645 horas / 228 créditos</div></div>
+      <div class="dado-item"><div class="dado-key">Tempo Mínimo de Integralização</div><div class="dado-val">5 anos (10 períodos)</div></div>
+      <div class="dado-item"><div class="dado-key">Tempo Máximo de Integralização</div><div class="dado-val">7 anos e 6 meses (15 períodos)</div></div>
+      <div class="dado-item"><div class="dado-key">Vagas Anuais</div><div class="dado-val">50 vagas (50% PSC · 50% ENEM/SISU)</div></div>
+      <div class="dado-item"><div class="dado-key">Turnos de Funcionamento</div><div class="dado-val">Vespertino e Noturno</div></div>
+      <div class="dado-item hl"><div class="dado-key">ENADE 2017</div><div class="dado-val">3,48 (era 1,92 em 2014)</div></div>
+      <div class="dado-item"><div class="dado-key">CPC 2017</div><div class="dado-val">3,45 (evoluiu de CPC 2 em 2014)</div></div>
+      <div class="dado-item"><div class="dado-key">Endereço</div><div class="dado-val">Av. Gal. Rodrigo Octávio, 3000, Coroado I, Manaus–AM</div></div>
+      <div class="dado-item"><div class="dado-key">Resolução Vigente</div><div class="dado-val">Res. 093/2018-CEG/CONSEPE (16/10/2018)</div></div>
+    </div>
+    <div class="info-box"><h4>📌 Formas de Ingresso</h4><p>ENEM/SISU e Processo Seletivo Contínuo (PSC) — modalidade seriada iniciada no 1º ano do Ensino Médio. Transferências internas e externas conforme Regimento Geral da UFAM (Art. 73–74).</p></div>
+    <div class="info-box orange" style="margin-top:12px;"><h4>📜 Base Legal</h4><p>Res. 093/2018-CEG/CONSEPE · LDB (Lei 9.394/96) · DCN Engenharia (Res. CNE/CES 11/2002) · SINAES (Lei 10.861/2004) · Nota Técnica DAES/INEP nº 008/2015.</p></div>
+  </div>
+</section>
+
+<!-- ═══ PERFIL ═══ -->
+<section id="sec-perfil" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Seção 1.11</div>
+    <h2 class="sec-title">PERFIL DO <span>EGRESSO</span></h2>
+    <p class="sec-desc">Profissional generalista, humanista, crítico e reflexivo, capacitado para sistemas de produção de bens e serviços com responsabilidade ética e social.</p>
+  </div>
+  <div class="cw">
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:16px;"><div class="card-icon">🔬</div><div class="card-title">Formação Científica e Técnica</div><div class="card-text">Sólida formação que capacita a identificar, formular e solucionar problemas de projeto, operação e gerenciamento de sistemas produtivos, considerando aspectos humanos, econômicos, sociais e ambientais (ABEPRO, 2006).</div></div>
+        <div class="card"><div class="card-icon">🌎</div><div class="card-title">Visão Sistêmica e Regional</div><div class="card-text">Capacidade de atuar no Polo Industrial de Manaus e além, propondo soluções para o equilíbrio econômico do Amazonas e o desenvolvimento sustentável da Amazônia.</div></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px;"><div class="card-icon">🤝</div><div class="card-title">Ética e Responsabilidade</div><div class="card-text">Consciência ambiental, responsabilidade social, respeito aos direitos humanos e à diversidade, atitude criativa, humildade e disposição para a autoaprendizagem e educação continuada.</div></div>
+        <div class="card"><div class="card-icon">💡</div><div class="card-title">Empreendedorismo e Inovação</div><div class="card-text">Espírito empreendedor para propor soluções sistêmicas e sustentáveis, integrando administração, economia e engenharia em favor do avanço material e humano da sociedade.</div></div>
+      </div>
+    </div>
+    <h3 class="section-subtitle" style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:800;color:var(--navy);margin:28px 0 16px;">Dimensões da Formação</h3>
+    <div class="progress-item"><div class="progress-label"><span>Dimensão Técnica (DT)</span><span>Excelência Operacional</span></div><div class="progress-track"><div class="progress-fill" style="width:90%"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>Dimensão Gerencial (DG)</span><span>Gestão e Liderança</span></div><div class="progress-track"><div class="progress-fill" style="width:85%"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>Dimensão Política Reflexiva (DP)</span><span>Ética e Criticidade</span></div><div class="progress-track"><div class="progress-fill" style="width:80%"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>Dimensão Socioambiental (DS)</span><span>Sustentabilidade</span></div><div class="progress-track"><div class="progress-fill" style="width:78%"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>Dimensão Científica (DC)</span><span>Pesquisa e Publicação</span></div><div class="progress-track"><div class="progress-fill" style="width:82%"></div></div></div>
+    <div class="progress-item"><div class="progress-label"><span>Dimensão Inovadora (DI)</span><span>Empreendedorismo</span></div><div class="progress-track"><div class="progress-fill" style="width:76%"></div></div></div>
+  </div>
+</section>
+
+<!-- ═══ COMPETÊNCIAS ═══ -->
+<section id="sec-competencias" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Seção 1.13</div>
+    <h2 class="sec-title">COMPETÊNCIAS <span>& HABILIDADES</span></h2>
+    <p class="sec-desc">Baseadas nas DCN CNE/CES 11/2002 e estruturadas pelo Ciclo PECAC — Planejar, Executar, Checar, Agir e Celebrar.</p>
+  </div>
+  <div class="cw">
+    <h3 class="section-subtitle" style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--navy);margin-bottom:14px;">Competências Gerais do Engenheiro</h3>
+    <div class="accordion">
+      <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>🗓️ Planejar</span><span class="acc-tag">CG1–CG4</span><span class="acc-chevron">▼</span></button><div class="acc-body"><ul><li><span class="comp-code">CG1</span>Conceber, projetar e analisar sistemas, produtos e processos considerando os limites das comunidades envolvidas.</li><li><span class="comp-code">CG2</span>Identificar e formular problemas de engenharia.</li><li><span class="comp-code">CG3</span>Planejar e/ou elaborar projetos e serviços de engenharia.</li><li><span class="comp-code">CG4</span>Projetar e/ou conduzir experimentos e interpretar resultados.</li></ul></div></div>
+      <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>⚙️ Executar</span><span class="acc-tag">CG5–CG8</span><span class="acc-chevron">▼</span></button><div class="acc-body"><ul><li><span class="comp-code">CG5</span>Aplicar conhecimentos matemáticos, científicos, tecnológicos e instrumentais à engenharia.</li><li><span class="comp-code">CG6</span>Coordenar projetos e serviços de engenharia.</li><li><span class="comp-code">CG7</span>Desenvolver e/ou utilizar novas ferramentas e técnicas.</li><li><span class="comp-code">CG8</span>Resolver problemas de engenharia.</li></ul></div></div>
+      <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>🔍 Checar</span><span class="acc-tag">CG9–CG12</span><span class="acc-chevron">▼</span></button><div class="acc-body"><ul><li><span class="comp-code">CG9</span>Supervisionar a operação e manutenção de sistemas.</li><li><span class="comp-code">CG10</span>Avaliar criticamente a operação e manutenção de sistemas.</li><li><span class="comp-code">CG11</span>Avaliar o impacto das atividades da engenharia no contexto social e ambiental.</li><li><span class="comp-code">CG12</span>Avaliar a viabilidade econômica de projetos de engenharia.</li></ul></div></div>
+      <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>🔧 Agir</span><span class="acc-tag">CG13–CG14</span><span class="acc-chevron">▼</span></button><div class="acc-body"><ul><li><span class="comp-code">CG13</span>Padronizar processos e documentos de acordo com as normas vigentes.</li><li><span class="comp-code">CG14</span>Corrigir inconformidades identificadas nas avaliações dos processos, produtos ou sistemas.</li></ul></div></div>
+    </div>
+    <h3 class="section-subtitle" style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--navy);margin:28px 0 14px;">Habilidades do Egresso</h3>
+    <div class="accordion">
+      <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>📖 Conceituais — <em>Aprender a aprender</em></span><span class="acc-tag orange">HC1–HC13</span><span class="acc-chevron">▼</span></button><div class="acc-body"><ul><li><span class="comp-code">HC1</span>Acompanhar avanços tecnológicos nos setores público, produtivo e social.</li><li><span class="comp-code">HC2</span>Aplicar legislação pertinente à área de atuação.</li><li><span class="comp-code">HC3</span>Aprimorar produtos, serviços e processos.</li><li><span class="comp-code">HC4</span>Identificar, modelar e resolver problemas estratégicos de forma inter e multidisciplinar.</li><li><span class="comp-code">HC5</span>Propor soluções econômica, social e ambientalmente sustentáveis.</li><li><span class="comp-code">HC6–13</span>Modelar sistemas, formular decisões integradas, conduzir experimentos e planejar projetos.</li></ul></div></div>
+      <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>🤝 Humanas — <em>Aprender a conviver e ser</em></span><span class="acc-tag orange">HH1–HH8</span><span class="acc-chevron">▼</span></button><div class="acc-body"><ul><li><span class="comp-code">HH1</span>Comunicar-se eficientemente nas formas escrita e oral.</li><li><span class="comp-code">HH2</span>Aplicar ética e responsabilidade profissional.</li><li><span class="comp-code">HH3–4</span>Resolver conflitos e gerenciar reuniões participativamente.</li><li><span class="comp-code">HH5–6</span>Assumir papéis em equipes e liderar com respeito à pluralidade étnico-racial.</li><li><span class="comp-code">HH7–8</span>Estabelecer relações estáveis e potencializar talentos pessoais.</li></ul></div></div>
+      <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>🛠️ Técnicas — <em>Saber fazer</em></span><span class="acc-tag orange">HT</span><span class="acc-chevron">▼</span></button><div class="acc-body"><ul><li>Comparar desempenho de produtos e processos com padrões éticos da profissão.</li><li>Elaborar e executar planos, programas e projetos de sistemas de produção.</li><li>Dominar ferramentas de TI aplicadas à Engenharia de Produção (ERP, MES, simulação).</li><li>Aplicar metodologia científica em pesquisas e publicações Qualis CAPES.</li><li>Projetar layout e processos de fábrica usando metodologias Lean.</li></ul></div></div>
+    </div>
+    <div style="margin-top:24px;"><div class="pill-list"><span class="pill">Responsabilidade Profissional</span><span class="pill">Ética</span><span class="pill">Consciência Ambiental</span><span class="pill">Criatividade</span><span class="pill">Autoaprendizagem</span><span class="pill">Colaboração</span><span class="pill orange">Empreendedorismo</span><span class="pill orange">Inovação</span><span class="pill orange">Sustentabilidade</span><span class="pill orange">Diversidade</span></div></div>
+  </div>
+</section>
+
+<!-- ═══ OBJETIVOS ═══ -->
+<section id="sec-objetivos" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Seção 1.14</div>
+    <h2 class="sec-title">OBJETIVOS DO <span>CURSO</span></h2>
+    <p class="sec-desc">Propósitos gerais e específicos que norteiam a formação do Engenheiro de Produção na UFAM/FT.</p>
+  </div>
+  <div class="cw">
+    <div class="two-col">
+      <div>
+        <div class="card"><div class="card-icon">🏆</div><div class="card-title">Objetivo Geral</div><div class="card-text">Formar profissionais com sólida base científica, tecnológica e humanista, capazes de identificar, formular e solucionar problemas ligados ao projeto, operação e gerenciamento de sistemas de produção, com responsabilidade ética e social, voltados ao desenvolvimento sustentável da Amazônia.</div></div>
+        <div class="info-box" style="margin-top:16px;"><h4>📐 Princípios da Práxis</h4>
+        <div class="pill-list" style="margin-top:8px;"><span class="pill">Qualidade de Ensino</span><span class="pill">Teoria e Prática</span><span class="pill">Interdisciplinaridade</span><span class="pill">Flexibilidade</span><span class="pill">Pensamento Crítico</span><span class="pill orange">Pesquisa</span><span class="pill orange">Extensão</span><span class="pill orange">Ética Docente</span></div></div>
+      </div>
+      <div>
+        <h3 class="section-subtitle" style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--navy);margin-bottom:16px;">Objetivos Específicos</h3>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Formação Generalista nas 10 Áreas ABEPRO</div><div class="tl-text">Com 56 subáreas de atuação, integração teoria-prática e base matemática sólida.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Atendimento ao PIM</div><div class="tl-text">Capacitar profissionais para o Polo Industrial de Manaus — +500 empresas, responsável por 88% da economia estadual.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Pesquisa e Extensão</div><div class="tl-text">Estimular PIBIC, PIBITI, publicações Qualis CAPES e projetos extensionistas como pilares da qualidade acadêmica.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Empreendedorismo e Inovação</div><div class="tl-text">Via Empresa Júnior, laboratórios e projetos aplicados ao contexto do Amazonas e da economia criativa regional.</div></div>
+          <div class="tl-item" style="margin-bottom:0"><div class="tl-dot" style="background:var(--orange);border-color:var(--orange-light);"></div><div class="tl-title">Nova Matriz Econômica para o Amazonas</div><div class="tl-text">Propor soluções que reduzam a dependência do PIM e promovam o desenvolvimento dos municípios do interior.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MATRIZ ═══ -->
+<section id="sec-matriz" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Anexo 01 — Resolução 093/2018</div>
+    <h2 class="sec-title">PERIODIZAÇÃO <span>OFICIAL</span></h2>
+    <p class="sec-desc">Distribuição oficial das disciplinas por período letivo com siglas, créditos, cargas horárias e pré-requisitos conforme Res. 093/2018-CEG/CONSEPE.</p>
+  </div>
+  <div class="cw">
+    <div class="resumo-grid">
+      <div class="resumo-box"><div class="resumo-num" style="color:var(--orange);">1.290</div><div class="resumo-sub">Núcleo Básico</div><div class="resumo-desc">82 créditos</div></div>
+      <div class="resumo-box"><div class="resumo-num">600</div><div class="resumo-sub">Profissionalizante</div><div class="resumo-desc">39 créditos</div></div>
+      <div class="resumo-box"><div class="resumo-num" style="color:#2E7D32;">1.755</div><div class="resumo-sub">Específico</div><div class="resumo-desc">107 créditos</div></div>
+    </div>
+    <div style="margin-top:28px;">
+      <div class="sem-tabs" id="semTabs"></div>
+      <div id="semContent"></div>
+    </div>
+    <div class="info-box" style="margin-top:20px;"><h4>📌 Disciplinas Optativas (mín. 8 créditos / 120h)</h4>
+      <div class="pill-list" style="margin-top:8px;">
+        <span class="pill">FTL090 — Tópicos Especiais I</span><span class="pill">FTL091 — Tópicos Especiais II</span><span class="pill">FTD083 — Computação Gráfica III</span><span class="pill">ICC002 — Algoritmos e Estruturas I</span><span class="pill">FTL133 — Processos de Fabricação</span><span class="pill orange">IHL005 — Libras I</span>
+      </div>
+    </div>
+    <div class="info-box orange" style="margin-top:12px;"><h4>🎓 AACC — 100 horas obrigatórias</h4><p>PIBIC/PIBITI, publicações Qualis, estágio não-obrigatório, Empresa Júnior, eventos, palestras, bolsas de extensão e monitoria ao longo do curso.</p></div>
+  </div>
+</section>
+
+<!-- ═══ EMENTÁRIO ═══ -->
+<section id="sec-ementas" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Anexo 03 — Resolução 093/2018</div>
+    <h2 class="sec-title">EMENTÁRIO <span>DAS DISCIPLINAS</span></h2>
+    <p class="sec-desc">Ementas completas das disciplinas obrigatórias por período, com sigla, créditos, CH e pré-requisitos oficiais.</p>
+  </div>
+  <div class="cw">
+    <div class="sem-tabs" id="ementaTabs"></div>
+    <div id="ementaContent"></div>
+  </div>
+</section>
+
+<!-- ═══ ATUAÇÃO ═══ -->
+<section id="sec-atuacao" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Seção 1.9</div>
+    <h2 class="sec-title">CAMPOS DE <span>ATUAÇÃO</span></h2>
+    <p class="sec-desc">O Engenheiro de Produção da UFAM está habilitado a atuar em 10 grandes áreas definidas pela ABEPRO, com 56 subáreas de influência.</p>
+  </div>
+  <div class="cw">
+    <div class="areas-grid">
+      <div class="area-card"><div class="area-icon">🏭</div><div class="area-name">Polo Industrial de Manaus</div><div class="area-desc">+500 empresas, 88% da economia do AM. Principal destino dos egressos.</div></div>
+      <div class="area-card"><div class="area-icon">📊</div><div class="area-name">Gestão da Produção e Qualidade</div><div class="area-desc">PCP, Lean, Six Sigma, GQT, ISO 9000, CEP e melhoria contínua.</div></div>
+      <div class="area-card"><div class="area-icon">🚚</div><div class="area-name">Logística e Cadeia de Suprimentos</div><div class="area-desc">Transporte, estoque, distribuição e gestão de fornecedores.</div></div>
+      <div class="area-card"><div class="area-icon">💰</div><div class="area-name">Gestão Econômica e Financeira</div><div class="area-desc">Engenharia Econômica, custos industriais, análise contábil e investimentos.</div></div>
+      <div class="area-card"><div class="area-icon">🛡️</div><div class="area-name">Segurança e Ergonomia</div><div class="area-desc">NR-17, AET, FMEA, FTA, saúde ocupacional e prevenção de acidentes.</div></div>
+      <div class="area-card"><div class="area-icon">🌿</div><div class="area-name">Gestão Ambiental</div><div class="area-desc">ISO 14000, EIA/RIMA, energias renováveis e sustentabilidade.</div></div>
+      <div class="area-card"><div class="area-icon">💻</div><div class="area-name">Tecnologia da Informação</div><div class="area-desc">ERP, MES, automação industrial, CLP, robótica e Indústria 4.0.</div></div>
+      <div class="area-card"><div class="area-icon">🏗️</div><div class="area-name">Projeto de Fábrica e Produto</div><div class="area-desc">Layout, PLM, capacidade, localização de plantas e projeto para fabricação.</div></div>
+      <div class="area-card"><div class="area-icon">🔢</div><div class="area-name">Pesquisa Operacional</div><div class="area-desc">Programação linear, simulação Arena®, teoria das filas e teoria dos jogos.</div></div>
+      <div class="area-card"><div class="area-icon">🎓</div><div class="area-name">Carreira Acadêmica</div><div class="area-desc">Docência, pós-graduação, publicações Qualis e iniciação científica.</div></div>
+      <div class="area-card"><div class="area-icon">🚀</div><div class="area-name">Empreendedorismo</div><div class="area-desc">Startups, plano de negócios, consultorias e economia criativa regional.</div></div>
+      <div class="area-card"><div class="area-icon">🌾</div><div class="area-name">Agroindústria</div><div class="area-desc">Produção agrícola, processamento industrial e comercialização.</div></div>
+    </div>
+    <div class="info-box" style="margin-top:20px;"><h4>⚖️ Regulamentação Profissional</h4><p>Registro no <strong>CREA/CONFEA</strong> obrigatório (Lei 5.194/66 · Res. CONFEA 235/1975 · Res. 1010/2005). Atribuições definidas pela Res. CONFEA 288/1983.</p></div>
+  </div>
+</section>
+
+<!-- ═══ AVALIAÇÃO ═══ -->
+<section id="sec-avaliacao" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Seção 3 do PPC</div>
+    <h2 class="sec-title">AVALIAÇÃO <span>& METODOLOGIA</span></h2>
+    <p class="sec-desc">Organização didático-pedagógica, procedimentos de avaliação e estratégias de ensino-aprendizagem previstas no PPC.</p>
+  </div>
+  <div class="cw">
+    <div class="two-col">
+      <div>
+        <h3 class="section-subtitle" style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--navy);margin-bottom:16px;">Sistema de Avaliação</h3>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Avaliação Discente</div><div class="tl-text">Provas, trabalhos, seminários, relatórios e avaliação de estágio. Aprovação com nota ≥ 5,0 e frequência ≥ 75% (Art. 13, Res. CONSEPE 004/2000).</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Estágio Supervisionado</div><div class="tl-text">180h / 6 créditos em empresa pública ou privada. Regulamentado pela Res. 001/2018-DEP/FT. Exige 70% dos créditos obrigatórios integralizados.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">TCC 1 e TCC 2</div><div class="tl-text">TCC1 (9º período): artigo acadêmico defendido em banca de 3 professores. TCC2 (10º período): submissão a revista Qualis A1–B3. Res. 002/2018-DEP/FT.</div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-title">Avaliação do Curso (NDE)</div><div class="tl-text">Revisão periódica do PPC com análise de ENADE, CPC, mercado e demanda regional, conforme Res. CONAES 1/2010.</div></div>
+          <div class="tl-item" style="margin-bottom:0"><div class="tl-dot" style="background:var(--orange);"></div><div class="tl-title">Revistas Recomendadas (TCC2)</div><div class="tl-text">Harvard Business Review (A1) · Production Planning & Control (A1) · Gestão & Produção UFSCAR (B1) · Int. Journal of Lean Six Sigma (A2).</div></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="section-subtitle" style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--navy);margin-bottom:16px;">Estratégias Pedagógicas</h3>
+        <div class="accordion">
+          <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>💻 Tecnologias de Informação (TICs)</span><span class="acc-chevron">▼</span></button><div class="acc-body"><p>Plataformas digitais, ERP, Arena® (simulação), softwares CAD/CAM, ambientes virtuais e ferramentas colaborativas. EAD permitida para até 20% da CH (Dec. 5.622/2005).</p></div></div>
+          <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>🚀 Empreendedorismo e Inovação</span><span class="acc-chevron">▼</span></button><div class="acc-body"><p>Empresa Júnior, visitas ao PIM, benchmarks com USP/UFRJ/UFRS/UFSC, estudos de caso empresariais, projetos integradores e parcerias com organizações da região amazônica.</p></div></div>
+          <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>🔬 Pesquisa Científica</span><span class="acc-chevron">▼</span></button><div class="acc-body"><p>PIBIC, PIBITI, programas de extensão e publicações em periódicos Qualis CAPES. A pesquisa é elemento qualificador do ensino e forma a Dimensão Científica (DC) do egresso.</p></div></div>
+          <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>🌍 Sustentabilidade e Cooperativismo</span><span class="acc-chevron">▼</span></button><div class="acc-body"><p>Os 5Rs Sustentáveis (Reduzir, Recusar, Repensar, Reutilizar, Reciclar), gestão ambiental integrada, projetos solidários (FTL131) e responsabilidade socioambiental transversal ao currículo.</p></div></div>
+          <div class="acc-item"><button class="acc-btn" onclick="toggleAcc(this)"><span>🎮 Metodologias Ativas (FTL126)</span><span class="acc-chevron">▼</span></button><div class="acc-body"><p>PBL, aprendizagem por jogos, mapas mentais, EduScrum, domínios cognitivo/afetivo/motor, planejamento de disciplinas, EAD e carreira científica do engenheiro (mestrado, doutorado).</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ INFRAESTRUTURA ═══ -->
+<section id="sec-infra" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Seção 4</div>
+    <h2 class="sec-title">INFRA<span>ESTRUTURA</span></h2>
+    <p class="sec-desc">Laboratórios, espaços físicos e recursos de apoio disponíveis para professores e alunos do curso.</p>
+  </div>
+  <div class="cw">
+    <div class="labs-grid">
+      <div class="lab-card"><div class="lab-icon">🧪</div><div class="lab-name">Lab. Eureka — Aprendizagem Organizacional</div><div class="lab-desc">Espaço multimídia para dinâmicas, jogos de empresa, simulações e metodologias ativas. Hub central das disciplinas de gestão e estratégia.</div></div>
+      <div class="lab-card"><div class="lab-icon">⚙️</div><div class="lab-name">Lab. de Usinagem e Metrologia</div><div class="lab-desc">Equipamentos de usinagem e instrumentos de medição dimensional — paquímetros, micrômetros, goniômetros e máquinas de medição (Normas ABNT/ISO).</div></div>
+      <div class="lab-card"><div class="lab-icon">🌡️</div><div class="lab-name">Lab. de Termociências</div><div class="lab-desc">Equipamentos para termodinâmica, transferência de calor e fluidos. Suporta Fenômenos de Transporte I (FTH006).</div></div>
+      <div class="lab-card"><div class="lab-icon">💻</div><div class="lab-name">Lab. de Informática — LIFT II</div><div class="lab-desc">Computadores com ERP, Arena® (simulação), softwares de automação industrial, CLP e ferramentas de programação e análise de dados.</div></div>
+      <div class="lab-card"><div class="lab-icon">🤖</div><div class="lab-name">Novos Labs (propostos)</div><div class="lab-desc">Robótica industrial, IoT, manufatura aditiva e Indústria 4.0 para atender às demandas emergentes do Polo Industrial de Manaus.</div></div>
+      <div class="lab-card"><div class="lab-icon">📚</div><div class="lab-name">Biblioteca / BCZM</div><div class="lab-desc">Acervo especializado, periódicos nacionais e internacionais, Portal CAPES e bases de dados científicas para pesquisa e TCC.</div></div>
+    </div>
+    <div class="info-box" style="margin-top:20px;"><h4>♿ Acessibilidade</h4><p>Campus conforme ABNT NBR 9050, Dec. 5.296/2004 e Lei 10.098/2000. Disciplina Libras I (IHL005) disponível como optativa, garantida pelo Dec. 5.626/2005.</p></div>
+  </div>
+</section>
+
+<!-- ═══ NDE ═══ -->
+<section id="sec-nde" class="section">
+  <div class="sec-header">
+    <div class="sec-kicker">Seção 3.19</div>
+    <h2 class="sec-title">CORPO DOCENTE <span>/ NDE</span></h2>
+    <p class="sec-desc">Núcleo Docente Estruturante responsável pela elaboração e atualização do PPC e administração superior da UFAM em 2018.</p>
+  </div>
+  <div class="cw">
+    <h3 class="section-subtitle" style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--orange);margin-bottom:12px;">Núcleo Docente Estruturante (NDE)</h3>
+    <div class="nde-grid">
+      <div class="nde-card"><div class="nde-name">Profa. Elizabeth Ferreira Cartaxo</div><div class="nde-role">Membro NDE</div></div>
+      <div class="nde-card"><div class="nde-name">Prof. Joaquim Maciel da Costa Craveiro</div><div class="nde-role">Membro NDE</div></div>
+      <div class="nde-card"><div class="nde-name">Prof. Jonas Gomes da Silva</div><div class="nde-role">Membro NDE</div></div>
+      <div class="nde-card"><div class="nde-name">Prof. José Carlos Reston Filho</div><div class="nde-role">Membro NDE</div></div>
+      <div class="nde-card"><div class="nde-name">Prof. Marcelo de Albuquerque de Oliveira</div><div class="nde-role">Membro NDE</div></div>
+      <div class="nde-card"><div class="nde-name">Profa. Mariana Sarmanho de Oliveira Lima</div><div class="nde-role">Membro NDE</div></div>
+      <div class="nde-card" style="border-color:var(--sky);"><div class="nde-name">Prof. Nilson Rodrigues Barreiros</div><div class="nde-role">Membro NDE</div></div>
+    </div>
+    <h3 class="section-subtitle" style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--blue);margin:24px 0 12px;">Administração Superior UFAM (2018)</h3>
+    <div class="nde-grid">
+      <div class="nde-card"><div class="nde-name">Prof. Dr. Sylvio Mário Puga Ferreira</div><div class="nde-role">Reitor</div></div>
+      <div class="nde-card"><div class="nde-name">Prof. Dr. Jacob Mysés Cohen</div><div class="nde-role">Vice-Reitor</div></div>
+      <div class="nde-card"><div class="nde-name">Prof. Dr. David Lopes Neto</div><div class="nde-role">Pró-Reitor PROEG</div></div>
+      <div class="nde-card"><div class="nde-name">Raimunda Monteiro Sabóia</div><div class="nde-role">Diretora DAE/PROEG</div></div>
+      <div class="nde-card"><div class="nde-name">Luiz Simão Botelho Neves</div><div class="nde-role">Presidente CEG/CONSEPE em Exercício</div></div>
+    </div>
+    <div class="info-box" style="margin-top:20px;"><h4>🏛️ Histórico do Curso</h4><p>Criado em 2003 pela Res. 033/CONSEPE, primeira turma em <strong>2004</strong>. O DEP foi criado em <strong>24/09/2012</strong> pela Res. 018/2012. PPC atual aprovado em <strong>16/10/2018</strong> (Res. 093/2018-CEG/CONSEPE), vigente a partir da turma de 2018.</p></div>
+  </div>
+</section>
+
+</main>
+<script>
+const LOGO="data:image/jpeg;base64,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";
+const semestres=[
+  {nome:"1º Período — Fundamentos",creditos:"22.22.0",ch:330,disciplinas:[
+    {sigla:"IEM012",nome:"Álgebra Linear I",eixo:"Matemática",cr:"4.4.0",ch:60,pr:"—",nucleo:"basico",ementa:"Matrizes. Cálculo de determinantes. Sistemas de equações lineares. Vetores. Equações da reta e do plano. Ângulos, distâncias e interseções. Geometria analítica plana."},
+    {sigla:"IEM075",nome:"Cálculo Diferencial e Integral I",eixo:"Matemática",cr:"4.4.0",ch:60,pr:"—",nucleo:"basico",ementa:"Limite e Continuidade. A Derivada. Regra da Cadeia. Teorema do Valor Médio. Funções Inversas. Integração. Teorema Fundamental do Cálculo. Integrais Impróprias. Técnicas de Integração."},
+    {sigla:"IHS026",nome:"Sociologia do Trabalho e Ética",eixo:"Humanidades e Cidadania",cr:"4.4.0",ch:60,pr:"—",nucleo:"basico",ementa:"Trabalho, tecnologia e ciência. Modo de produção e organização do trabalho. Ética no setor industrial. Direitos Humanos. Relações étnico-raciais. Zona Franca de Manaus."},
+    {sigla:"FTL021",nome:"Introdução à Engenharia da Produção",eixo:"Engenharia de Métodos",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Definições e Evolução da Engenharia de Produção. Organizações nacionais e internacionais. Áreas e subáreas ABEPRO. Competências, Habilidades e Atitudes. Atuação em Manufatura, Serviços e Pesquisa."},
+    {sigla:"FTL013",nome:"Profissão e Ética",eixo:"Humanidades e Cidadania",cr:"2.2.0",ch:30,pr:"—",nucleo:"basico",ementa:"Noções de filosofia e ciências jurídicas e sociais. Relações Étnico-Raciais. Direitos Humanos. Legislação e ética profissional. Propriedade industrial e direitos autorais."},
+    {sigla:"IEQ614",nome:"Química Geral I",eixo:"Química",cr:"4.4.0",ch:60,pr:"—",nucleo:"basico",ementa:"Estrutura Atômica e Tabela Periódica. Ligações Químicas. Fórmulas e Funções da Química Inorgânica. Equações Químicas e Estequiometria. Gases. Líquidos e Soluções. Sólidos."},
+  ]},
+  {nome:"2º Período — Ciências Básicas",creditos:"24.22.2",ch:390,disciplinas:[
+    {sigla:"IEM705",nome:"Álgebra Linear II",eixo:"Matemática",cr:"4.4.0",ch:60,pr:"IEM012",nucleo:"basico",ementa:"Espaços Vetoriais. Aplicações Lineares. Núcleo e Imagem. Aplicações Lineares e Matrizes. Produto Interno. Formas Bilineares."},
+    {sigla:"IEM076",nome:"Cálculo Diferencial e Integral II",eixo:"Matemática",cr:"4.4.0",ch:60,pr:"IEM075",nucleo:"basico",ementa:"Derivação de Vetores. Regra da Cadeia. Funções de Várias Variáveis. Derivada Parcial. Máximos e Mínimos. Funções Potenciais. Integrais Múltiplas. Teorema de Green."},
+    {sigla:"FAE101",nome:"Introdução a Economia A",eixo:"Economia",cr:"4.4.0",ch:60,pr:"—",nucleo:"basico",ementa:"Conceitos fundamentais de economia. Mercado e preço. Teoria de produção e custos. Produto, renda e despesas nacionais. Equilíbrio econômico global. Organização industrial."},
+    {sigla:"IEF028",nome:"Física I E",eixo:"Física",cr:"4.4.0",ch:60,pr:"IEM075",nucleo:"basico",ementa:"Vetores. Cinemática e dinâmica da partícula. Trabalho e energia. Conservação da energia mecânica e do momento linear. Colisões. Cinemática e dinâmica da rotação. Equilíbrio de corpos rígidos."},
+    {sigla:"IEF029",nome:"Laboratório de Física I E",eixo:"Física",cr:"1.0.1",ch:30,pr:"IEM075",nucleo:"basico",ementa:"Medidas Físicas. Lei de Hooke. Queda Livre. Leis de Newton. Conservação da Energia. Conservação do Momento Linear: colisões."},
+    {sigla:"FTL334",nome:"Organização e Administração Industrial",eixo:"Administração",cr:"4.4.0",ch:60,pr:"FTL021",nucleo:"basico",ementa:"Evolução do pensamento administrativo. OSM. Estruturas Organizacionais. TI no Ambiente Industrial. Liderança. Projetos colaborativos. Gestão de pessoas e cultura organizacional."},
+    {sigla:"ICC901",nome:"Introdução a Programação de Computadores",eixo:"Algoritmos e Estrutura de Dados",cr:"3.2.1",ch:60,pr:"—",nucleo:"prof",ementa:"Lógica de programação. Variáveis, operadores, entrada/saída. Estruturas condicionais e de repetição. Vetores, Strings e Matrizes."},
+  ]},
+  {nome:"3º Período — Aplicações",creditos:"21.20.1",ch:330,disciplinas:[
+    {sigla:"FTL058",nome:"Análise Contábil de Empresas",eixo:"Gestão Econômica",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Teoria contábil. Estática patrimonial. Apuração do resultado. Relatórios contábeis: BP, DRE, DOAR, DMPL, DFC, DVA. Procedimentos Contábeis."},
+    {sigla:"IEM141",nome:"Equações Diferenciais Ordinárias",eixo:"Matemática",cr:"4.4.0",ch:60,pr:"IEM076",nucleo:"basico",ementa:"Equações de 1ª Ordem. EDO Lineares. Coeficientes a Determinar. Sistema de EDO. Transformada de Laplace. Solução em Série de Potências."},
+    {sigla:"IEC082",nome:"Cálculo Numérico",eixo:"Métodos Numéricos",cr:"4.4.0",ch:60,pr:"ICC901",nucleo:"basico",ementa:"Erros numéricos. Sistemas de Equações Lineares. Interpolação. Ajuste de Curvas. Integração Numérica. Raízes de Equações. EDO numéricas."},
+    {sigla:"IEF038",nome:"Física II E",eixo:"Física",cr:"4.4.0",ch:60,pr:"IEF028",nucleo:"basico",ementa:"Carga elétrica e Lei de Coulomb. Campo elétrico e Lei de Gauss. Potencial elétrico. Capacitores. Corrente e resistência. Campo magnético e Lei de Ampère. Lei de Faraday."},
+    {sigla:"IEF039",nome:"Laboratório de Física II E",eixo:"Física",cr:"1.0.1",ch:30,pr:"IEF029",nucleo:"basico",ementa:"Resistores lineares e não-lineares. Lei de Ohm. Circuitos elétricos e Leis de Kirchhoff. Efeitos Joule e Termoelétrico. Interações entre campos magnéticos e correntes elétricas."},
+    {sigla:"FTL338",nome:"Metodologia da Pesquisa em Produção",eixo:"Metodologia Científica",cr:"4.4.0",ch:60,pr:"—",nucleo:"basico",ementa:"Fundamentos da Metodologia Científica. Pesquisa Experimental e não Experimental. Métodos Qualitativo e Quantitativo. Projeto e Relatório de Pesquisa. Normas ABNT."},
+  ]},
+  {nome:"4º Período — Produção e Análise",creditos:"25.23.2",ch:405,disciplinas:[
+    {sigla:"FTL119",nome:"Custos Industriais",eixo:"Gestão Econômica",cr:"4.4.0",ch:60,pr:"FAE101",nucleo:"especifico",ementa:"Terminologia e classificação dos custos. Sistemas de custeio gerencial. Lucro e Margem de Contribuição. Análise do ponto de equilíbrio. Avaliação de estoques. Preço de venda."},
+    {sigla:"IEE001",nome:"Probabilidade e Estatística",eixo:"Modelagem e Simulação",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Estatística Descritiva. Cálculo das Probabilidades. Variáveis Aleatórias. Distribuições Discreta e Contínua. Amostragem. Estimação de Parâmetros. Teste de Hipóteses."},
+    {sigla:"FTL118",nome:"Pesquisa Operacional",eixo:"Pesquisa Operacional",cr:"4.4.0",ch:60,pr:"IEC082",nucleo:"prof",ementa:"Fundamentos da PO. Modelagem com Programação Linear. Método Simplex e Análise de Sensibilidade. Programação Linear Inteira. Redes: Transporte e Designação."},
+    {sigla:"FTD058",nome:"Desenho Técnico",eixo:"Expressão Gráfica",cr:"4.3.1",ch:75,pr:"—",nucleo:"especifico",ementa:"Normas do Desenho Técnico. Escalas. Vistas Ortográficas. Cotas. Cortes. Perspectiva Paralela."},
+    {sigla:"IHP164",nome:"Português Instrumental",eixo:"Comunicação e Expressão",cr:"4.4.0",ch:60,pr:"—",nucleo:"basico",ementa:"Comunicação e expressão. Vocabulário técnico. Técnicas de redação, ampliação e recriação de textos. Níveis de redação técnica, criativa e oficial."},
+    {sigla:"IEF030",nome:"Física III E",eixo:"Física",cr:"4.4.0",ch:60,pr:"IEF038",nucleo:"basico",ementa:"Mecânica dos fluidos. Oscilações. Ondas. Temperatura, calor e 1ª Lei da Termodinâmica. Entropia e 2ª Lei. Teoria cinética dos gases."},
+    {sigla:"IEF049",nome:"Laboratório de Física III E",eixo:"Física",cr:"1.0.1",ch:30,pr:"IEF039",nucleo:"basico",ementa:"Oscilações Livres. Pêndulo simples. Princípio de Arquimedes. Dilatação Térmica. Troca de calor."},
+  ]},
+  {nome:"5º Período — Gestão Operacional",creditos:"21.20.1",ch:330,disciplinas:[
+    {sigla:"FTE031",nome:"Instalações Elétricas Industriais",eixo:"Eletricidade Aplicada",cr:"4.4.0",ch:60,pr:"IEF038",nucleo:"basico",ementa:"Motor de corrente contínua e indução trifásico. Circuitos trifásicos equilibrados. Motor síncrono. Dimensionamento de ramais. Correção do fator de potência."},
+    {sigla:"IHE130",nome:"Inglês Instrumental",eixo:"Comunicação e Expressão",cr:"4.4.0",ch:60,pr:"—",nucleo:"basico",ementa:"Estudo do discurso em textos autênticos. Noções e funções comunicativas. Estratégia de leitura. Análise do sistema linguístico-gramatical da Língua Inglesa."},
+    {sigla:"FTL121",nome:"Pesquisa Operacional II",eixo:"Pesquisa Operacional",cr:"4.4.0",ch:60,pr:"FTL118",nucleo:"especifico",ementa:"Otimização em Redes: Caminho Mínimo, Fluxo Máximo. Teoria das Filas. Teoria dos Jogos. Análise multivariável."},
+    {sigla:"FTL519",nome:"Gestão da Qualidade",eixo:"Qualidade",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Fundamentos da GQT. Ferramentas da Qualidade. ISO 9000. Custos da Qualidade. Indicadores de Desempenho. Prêmios nacionais e internacionais."},
+    {sigla:"FTL340",nome:"Sistemas de Produção",eixo:"Planejamento e Controle da Produção",cr:"4.4.0",ch:60,pr:"FTL334",nucleo:"especifico",ementa:"Lean Production. 5S. PDCA. Gestão Visual. Kanban. VSM (Value Stream Mapping). Toyota Kata. Lean Accounting."},
+    {sigla:"FTL339",nome:"Trabalho de Qualificação do Básico",eixo:"Metodologia Científica",cr:"1.0.1",ch:30,pr:"FTL338",nucleo:"basico",ementa:"Desenvolvimento e defesa de trabalho teórico-prático envolvendo conceitos da Engenharia de Produção, orientado por professor da área."},
+  ]},
+  {nome:"6º Período — Estratégia e Sistemas",creditos:"23.22.1",ch:360,disciplinas:[
+    {sigla:"FTH006",nome:"Fenômenos de Transporte I",eixo:"Fenômenos de Transporte",cr:"4.4.0",ch:60,pr:"IEF028",nucleo:"basico",ementa:"Estática dos fluidos. Conservação de massa e energia. Equação de Bernoulli. Viscosidade. Transmissão de calor: condução, convecção e radiação. Equipamentos de troca de calor."},
+    {sigla:"FTL507",nome:"Metrologia e Normatização",eixo:"Instrumentação",cr:"3.2.1",ch:60,pr:"—",nucleo:"especifico",ementa:"Sistema SI. Sistema de medição. Incertezas e erros. Tolerâncias. Instrumentos: paquímetro, micrômetro, goniômetro. Normas ABNT, INMETRO e ISO. Práticas de laboratório."},
+    {sigla:"FTL521",nome:"Logística e Cadeia de Suprimentos",eixo:"Transporte e Logística",cr:"4.4.0",ch:60,pr:"—",nucleo:"prof",ementa:"Atividades logísticas e indicadores. Gestão de armazenamento e layout. Planejamento de transportes e distribuição. Métodos quantitativos de previsão."},
+    {sigla:"FTL122",nome:"Gestão Ambiental",eixo:"Gestão Ambiental",cr:"4.4.0",ch:60,pr:"—",nucleo:"prof",ementa:"Desenvolvimento sustentável. Políticas e Normas Ambientais. Auditoria energética. Gestão de Recursos Hídricos. Resíduos Sólidos. Análise do ciclo de vida."},
+    {sigla:"FTL105",nome:"Mercadologia e Marketing Industrial",eixo:"Estratégia e Organização",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Sistemas mercadológicos. Segmentação e posicionamento. Decisões sobre produto, preço, distribuição e comunicação."},
+    {sigla:"FTL505",nome:"Fundamentos de Automação Industrial",eixo:"Algoritmos e Estrutura de Dados",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Atuadores pneumáticos. Circuitos eletropneumáticos. CLP. Ladder, Diagrama de Blocos Funcionais. Robótica industrial. Manufatura celular e sistemas flexíveis."},
+  ]},
+  {nome:"7º Período — Aprofundamento",creditos:"24.24.0",ch:360,disciplinas:[
+    {sigla:"FTL123",nome:"Engenharia do Produto",eixo:"Engenharia de Produto",cr:"4.4.0",ch:60,pr:"FTL105",nucleo:"prof",ementa:"Metodologia de projeto de produtos. Product LifeCycle Management. Seleção de materiais e processos. Projeto para Fabricação e Montagem. Técnicas de modelagem do produto."},
+    {sigla:"FTL336",nome:"Engenharia Econômica",eixo:"Gestão Econômica",cr:"4.4.0",ch:60,pr:"FTL119",nucleo:"especifico",ementa:"Matemática financeira. Métodos de análise de investimentos. Substituição de Equipamentos. Depreciação. Fluxo de caixa. Amortização de empréstimos. Risco e Retorno."},
+    {sigla:"FTL512",nome:"Ergonomia e Saúde",eixo:"Ergonomia e Segurança do Trabalho",cr:"4.4.0",ch:60,pr:"—",nucleo:"prof",ementa:"Fundamentos da Ergonomia. Antropometria e Biomecânica. NR-17. Condições Ambientais. Sobrecarga física, cognitiva e psíquica. Análise Ergonômica do Trabalho (AET)."},
+    {sigla:"FTL510",nome:"Planejamento e Controle da Produção",eixo:"Planejamento e Controle da Produção",cr:"4.4.0",ch:60,pr:"FTL340",nucleo:"especifico",ementa:"Estratégia de manufatura. PCP e Sistemas Produtivos. Previsão da Demanda. MRP I e II. JIT. Kanban. TOC/OPT. Sequenciamento da Produção. PCP e Indústria 4.0."},
+    {sigla:"FEP092",nome:"Psicologia do Trabalho I",eixo:"Humanidades e Cidadania",cr:"4.4.0",ch:60,pr:"—",nucleo:"basico",ementa:"Psicologia Organizacional e do Trabalho. Relação Homem–Trabalho. Clima e Cultura Organizacionais. Motivação. Qualidade de vida no trabalho. Ergonomia."},
+    {sigla:"FTL509",nome:"Tecnologia da Informação I",eixo:"Sistemas de Informação",cr:"4.4.0",ch:60,pr:"—",nucleo:"prof",ementa:"Teoria Geral de Sistemas. Sistemas de Informação. Gerenciamento da informação. ERP. Engenharia de software. Modelagem orientada a objetos. MES: Manufacturing Execution Systems."},
+  ]},
+  {nome:"8º Período — Integração e Estágio",creditos:"29.22.7",ch:540,disciplinas:[
+    {sigla:"FTL124",nome:"Estágio Supervisionado",eixo:"Estágio",cr:"6.0.6",ch:180,pr:"—",nucleo:"especifico",ementa:"Estágio em empresa pública ou privada na área de Eng. de Produção. CH semanal mínima: 12h. Plano de Trabalho com supervisor e orientador. Relatório final conforme ABNT NBR 14724. Exige 70% dos créditos obrigatórios integralizados."},
+    {sigla:"FTL516",nome:"Gestão de Manutenção",eixo:"Org. e Planejamento da Manutenção",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Confiabilidade. FMEA e FTA. Manutenção Preventiva x Corretiva. Intervalo ótimo de manutenção. TPM (Manutenção Produtiva Total). RCM (Manutenção Centrada na Confiabilidade)."},
+    {sigla:"FTL515",nome:"Planejamento Estratégico",eixo:"Estratégia e Organização",cr:"4.4.0",ch:60,pr:"—",nucleo:"prof",ementa:"Triângulo Estratégico. Análise SWOT. Tipos de Estratégias. Fatores Críticos de Sucesso. Balanced Score Card. Mapas Estratégicos. Objetivos, Metas e Planos Eficazes."},
+    {sigla:"FTL337",nome:"Materiais",eixo:"Ciências dos Materiais",cr:"4.4.0",ch:60,pr:"FTH006",nucleo:"prof",ementa:"Classificação e Seleção de Materiais. Materiais Metálicos, Cerâmicos, Poliméricos e Compósitos. Sistema Ferro-Carbono. Reciclagem e ciclo de vida. Confiabilidade aplicada."},
+    {sigla:"FTL518",nome:"Gestão da Inovação Tecnológica",eixo:"Inovação",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Conceito de inovação e criatividade. Tipos de tecnologia. Conhecimento e aprendizagem organizacional. Processo de inovação. Modelos e Fatores. Climas que estimulam a inovação."},
+    {sigla:"FTL514",nome:"Controle Estatístico das Operações",eixo:"Planejamento e Controle da Produção",cr:"4.4.0",ch:60,pr:"IEE001",nucleo:"especifico",ementa:"Fundamentos do CEP. Gráficos de controle por variáveis e atributos. Capacidade de processo. Softwares estatísticos aplicados à Eng. de Produção."},
+    {sigla:"FTL517",nome:"Modelagem e Simulação da Produção",eixo:"Modelagem e Simulação",cr:"3.2.1",ch:60,pr:"FTL121",nucleo:"especifico",ementa:"Introdução à Simulação. Projeto de Simulação. Modelagem matemática. Testes e validação. Elaboração de Cenários. Linguagem e software Arena®."},
+  ]},
+  {nome:"9º Período — TCC e Projeto",creditos:"19.18.1",ch:300,disciplinas:[
+    {sigla:"FTL125",nome:"Trabalho de Conclusão de Curso I",eixo:"TCC",cr:"2.2.0",ch:30,pr:"FTL124",nucleo:"especifico",ementa:"Artigo interdisciplinar em Eng. de Produção: estudo do problema, concepção, simulação e implementação. Defesa em banca de 3 professores. Aprovação com nota ≥ 5 e frequência ≥ 75%."},
+    {sigla:"FTL126",nome:"Tecnologia do Ensino de Engenharia",eixo:"Educação em Engenharia",cr:"2.2.0",ch:30,pr:"—",nucleo:"especifico",ementa:"Novo paradigma da educação em engenharia. PBL. Aprendizagem por jogos. EduScrum. Domínios cognitivo, afetivo e motor. EAD. Carreira científica: mestrado, doutorado."},
+    {sigla:"FTL513",nome:"Projeto de Fábrica",eixo:"Projeto da Fábrica",cr:"3.2.1",ch:60,pr:"—",nucleo:"especifico",ementa:"Planejamento da capacidade. Localização da planta. Layout: chão de fábrica, celular e jobshop. Lean Production e suas ferramentas. Configurações de Sistemas de Produção."},
+    {sigla:"FTL522",nome:"Avaliação e Apoio à Tomada de Decisão I",eixo:"Estratégia e Organização",cr:"4.4.0",ch:60,pr:"FTL121",nucleo:"especifico",ementa:"Teoria da Decisão. Análise Custo-Volume-Lucro. DEA. Redes. Modelagem com Planilhas. Modelos de decisão com variação de probabilidades."},
+    {sigla:"FTL127",nome:"Engenharia da Qualidade",eixo:"Qualidade",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Seis Sigma. DMAIC. Lean office. Kaizen. Cartas de controle especiais. CUSUM, EWMA. Short run SPC. Método Taguchi. Introdução ao projeto de experimentos."},
+    {sigla:"FTL128",nome:"Logística e Cadeia de Suprimentos II",eixo:"Transporte e Logística",cr:"4.4.0",ch:60,pr:"FTL521",nucleo:"especifico",ementa:"Classificação ABC. Gestão de Estoques. Armazenagem. Distribuição Física. Centros de distribuição. Atacado e Varejo. Trade Marketing: estratégias de distribuição."},
+  ]},
+  {nome:"10º Período — Conclusão",creditos:"20.20.0",ch:300,disciplinas:[
+    {sigla:"FTL129",nome:"Trabalho de Conclusão de Curso II",eixo:"TCC",cr:"2.2.0",ch:30,pr:"FTL125",nucleo:"especifico",ementa:"Aperfeiçoamento e submissão do artigo do TCC1 a periódico Qualis CAPES (A1, A2, B1, B2 ou B3). Avaliação pelo professor orientador conforme critérios AFR, OBNT, NCR, NC."},
+    {sigla:"FTL130",nome:"Engenharia de Segurança do Trabalho",eixo:"Ergonomia e Segurança do Trabalho",cr:"4.4.0",ch:60,pr:"FTL512",nucleo:"prof",ementa:"Acidentes do trabalho. Análise de riscos físicos, químicos e biológicos. Métodos de análise de acidentes. LER/DORT. Fisiologia do trabalho. Prevenção e combate a incêndios."},
+    {sigla:"FTL520",nome:"Gestão Tecnológica e Projetos",eixo:"Gestão da Produção",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Ciclo de vida do projeto. Funções administrativas. Planejamento, Programação e Cronogramas. Redes. Orçamentos. Controle do projeto. Interligação projeto-empresa."},
+    {sigla:"FTL131",nome:"Projetos Solidários",eixo:"Estratégia e Organização",cr:"2.2.0",ch:30,pr:"—",nucleo:"especifico",ementa:"Fundamentos do Terceiro Setor. ISO 26000. Metodologias participativas para diagnóstico comunitário. Etapas para elaborar projetos sociais. Orçamento, implementação e avaliação."},
+    {sigla:"FTL132",nome:"Energia e Meio Ambiente",eixo:"Gestão Ambiental",cr:"4.4.0",ch:60,pr:"FTL122",nucleo:"especifico",ementa:"Fontes renováveis e não renováveis de energia. Contabilidade de emissões. Mudanças climáticas. EIA/RIMA. Smart Grid. ISO 50001. Auditorias energéticas."},
+    {sigla:"FTL104",nome:"Empreendedorismo",eixo:"Estratégia e Organização",cr:"4.4.0",ch:60,pr:"—",nucleo:"especifico",ementa:"Fundamentos do empreendedorismo. Identificação de oportunidades de negócio. Análise de mercado. Plano de negócios: definição, características e elaboração. Negócios inovadores."},
+  ]},
+];
+function nucleoBadge(n){return n==="basico"?'<span class="nucleo-label nb">Básico</span>':n==="prof"?'<span class="nucleo-label np">Profissionalizante</span>':'<span class="nucleo-label ne">Específico</span>';}
+function buildTabs(){["semTabs","ementaTabs"].forEach((id,ii)=>{const c=document.getElementById(id);semestres.forEach((s,i)=>{const b=document.createElement("button");b.className="sem-tab"+(i===0?" active":"");b.textContent=(i+1)+"º";b.onclick=ii===0?()=>showSem(i):()=>showEmenta(i);c.appendChild(b);});});}
+function showSem(idx){document.querySelectorAll("#semTabs .sem-tab").forEach((t,i)=>t.classList.toggle("active",i===idx));const s=semestres[idx];let h=`<div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:14px;">${s.nome} &nbsp;·&nbsp; CR: ${s.creditos} &nbsp;·&nbsp; CH: ${s.ch}h</div><div style="overflow-x:auto;"><table class="disc-table"><thead><tr><th>Sigla</th><th>Disciplina</th><th>Eixo Estruturante</th><th>CR</th><th>CH</th><th>Pré-req.</th><th>Núcleo</th></tr></thead><tbody>`;s.disciplinas.forEach(d=>{h+=`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue);font-weight:500;">${d.sigla}</td><td class="disc-nome">${d.nome}</td><td style="font-size:12px;color:var(--muted);">${d.eixo}</td><td><span class="ch-badge">${d.cr}</span></td><td><span class="ch-badge orange">${d.ch}h</span></td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${d.pr==="—"?"var(--muted)":"var(--orange)"};">${d.pr}</td><td>${nucleoBadge(d.nucleo)}</td></tr>`;});const tot=s.disciplinas.reduce((a,d)=>a+d.ch,0);h+=`<tr><td colspan="3" style="font-weight:700;color:var(--navy);">Total do Período</td><td></td><td><span class="ch-badge total">${tot}h</span></td><td colspan="2"></td></tr></tbody></table></div>`;document.getElementById("semContent").innerHTML=h;}
+function showEmenta(idx){document.querySelectorAll("#ementaTabs .sem-tab").forEach((t,i)=>t.classList.toggle("active",i===idx));const s=semestres[idx];let h=`<div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:16px;">${s.nome}</div>`;s.disciplinas.forEach(d=>{h+=`<div class="ementa-card"><div class="ementa-header"><div><div class="ementa-sigla">${d.sigla}</div><div class="ementa-nome">${d.nome}</div></div>${nucleoBadge(d.nucleo)}</div><div class="eixo-tag">Eixo Estruturante: ${d.eixo}</div><div class="ementa-meta"><span class="ementa-badge eb-cr">CR: ${d.cr}</span><span class="ementa-badge eb-ch">CH: ${d.ch}h</span><span class="ementa-badge eb-pr">PR: ${d.pr}</span></div><div class="ementa-texto">${d.ementa}</div></div>`;});document.getElementById("ementaContent").innerHTML=h;}
+buildTabs();showSem(0);showEmenta(0);
+function navigateTo(t){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));document.getElementById("sec-"+t).classList.add("active");document.querySelector('[data-target="'+t+'"]')?document.querySelector('[data-target="'+t+'"]').classList.add("active"):null;document.getElementById("main").scrollTo({top:0,behavior:"smooth"});animateCounters();if(window.innerWidth<=1024){closeSidebar();}}
+document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>navigateTo(btn.dataset.target)));
+function toggleAcc(btn){const b=btn.nextElementSibling,o=b.classList.contains("open");btn.classList.toggle("open",!o);b.classList.toggle("open",!o);}
+function animateCounters(){document.querySelectorAll("[data-count]").forEach(el=>{const target=+el.dataset.count;let curr=0;const t=setInterval(()=>{curr=Math.min(curr+Math.ceil(target/45),target);el.textContent=curr.toLocaleString("pt-BR");if(curr>=target)clearInterval(t);},26);});}
+animateCounters();
+function toggleSidebar(){const s=document.getElementById("sidebar"),o=document.getElementById("overlay");s.classList.toggle("open");o.classList.toggle("open");}
+function closeSidebar(){document.getElementById("sidebar").classList.remove("open");document.getElementById("overlay").classList.remove("open");}
+</script>
+</body>
+</html>
